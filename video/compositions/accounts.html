@@ -1,0 +1,115 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #ac-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #ac-title {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 120px;
+      text-align: center;
+      font: 900 140px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #ac-title span {
+      color: #30d158;
+    }
+    .ac-card {
+      position: absolute;
+      left: 550px;
+      top: 470px;
+      width: 820px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 0 44px;
+      border-radius: 40px;
+      background: #161618;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 40px 90px rgba(0, 0, 0, 0.7);
+    }
+    .ac-card img {
+      width: 120px;
+      height: 120px;
+      flex: none;
+    }
+    .ac-card div {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+    .ac-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font: 700 52px/1 "Inter", sans-serif;
+    }
+    .ac-tag {
+      padding: 8px 18px;
+      border-radius: 999px;
+      font: 700 30px/1 "Inter", sans-serif;
+    }
+    #ac-a .ac-tag {
+      background: rgba(48, 209, 88, 0.18);
+      color: #30d158;
+    }
+    #ac-b .ac-tag {
+      background: rgba(41, 151, 255, 0.18);
+      color: #2997ff;
+    }
+    .ac-msg {
+      font: 400 36px/1.2 "Inter", sans-serif;
+      color: #a1a1a6;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="accounts" data-width="1920" data-height="1080">
+    <div id="ac-bg"></div>
+    <h1 id="ac-title">Two WhatsApps? <span>Sure.</span></h1>
+
+    <div class="ac-card" id="ac-b" style="z-index: 1">
+      <img src="assets/icons/whatsapp.svg" alt="" />
+      <div><p class="ac-top" data-layout-allow-overlap>WhatsApp <b class="ac-tag">Work</b></p><p class="ac-msg" data-layout-allow-overlap>Boss: can we move the meeting?</p></div>
+    </div>
+    <div class="ac-card" id="ac-a" style="z-index: 2">
+      <img src="assets/icons/whatsapp.svg" alt="" />
+      <div><p class="ac-top" data-layout-allow-overlap>WhatsApp <b class="ac-tag">Personal</b></p><p class="ac-msg" data-layout-allow-overlap>Mom: did you eat yet?</p></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const FRONT = { x: -40, y: -30, scale: 1, opacity: 1 };
+      const BACK = { x: 50, y: 50, scale: 0.92, opacity: 0.55 };
+
+      tl.fromTo("#ac-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 0);
+      tl.fromTo("#ac-a", { ...FRONT, y: 260, opacity: 0 }, { ...FRONT, duration: 0.45, ease: "back.out(1.4)" }, 0.05);
+      tl.fromTo("#ac-b", { ...BACK, y: 330, opacity: 0 }, { ...BACK, duration: 0.45, ease: "back.out(1.4)" }, 0.12);
+
+      // Shuffle: they split apart, swap depth, and come back the other way round.
+      const swap = (t, front, back) => {
+        tl.to(front, { x: -460, y: 0, rotation: -4, duration: 0.2, ease: "power2.out" }, t);
+        tl.to(back, { x: 460, y: 0, rotation: 4, opacity: 1, duration: 0.2, ease: "power2.out" }, t);
+        tl.set(front, { zIndex: 1 }, t + 0.2);
+        tl.set(back, { zIndex: 2 }, t + 0.2);
+        tl.to(front, { ...BACK, rotation: 0, duration: 0.32, ease: "back.out(1.6)" }, t + 0.2);
+        tl.to(back, { ...FRONT, rotation: 0, duration: 0.32, ease: "back.out(1.6)" }, t + 0.2);
+      };
+      swap(0.6, "#ac-a", "#ac-b");
+      swap(1.6, "#ac-b", "#ac-a");
+
+      window.__timelines["accounts"] = tl;
+    })();
+  </script>
+</template>

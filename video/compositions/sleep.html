@@ -1,0 +1,131 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #sl-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #sl-head {
+      position: absolute;
+      left: 160px;
+      top: 110px;
+    }
+    #sl-head h2 {
+      font: 900 140px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #sl-head p {
+      margin-top: 18px;
+      font: 400 50px/1.2 "Inter", sans-serif;
+      color: #a1a1a6;
+    }
+    .sl-row {
+      position: absolute;
+      left: 160px;
+      width: 1600px;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .sl-row img {
+      width: 72px;
+      height: 72px;
+      flex: none;
+      padding: 10px;
+      border-radius: 18px;
+      background: #f5f5f7;
+      object-fit: contain;
+    }
+    .sl-name {
+      width: 260px;
+      font: 700 40px/1 "Inter", sans-serif;
+    }
+    .sl-track {
+      position: relative;
+      flex: 1;
+      height: 28px;
+      border-radius: 14px;
+      background: #1d1d1f;
+      overflow: hidden;
+    }
+    .sl-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: #30d158;
+      transform-origin: 0 50%;
+    }
+    .sl-state {
+      position: relative;
+      width: 200px;
+      height: 40px;
+      font: 700 34px/40px "Inter", sans-serif;
+    }
+    .sl-state span {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .sl-awake {
+      color: #30d158;
+    }
+    .sl-asleep {
+      color: #86868b;
+      opacity: 0;
+    }
+    .sl-z {
+      position: absolute;
+      left: 48px;
+      top: -18px;
+      font: italic 900 44px/1 "Inter", sans-serif;
+      color: #2997ff;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="sleep" data-width="1920" data-height="1080">
+    <div id="sl-bg"></div>
+    <div id="sl-head"><h2 id="sl-h">Idle apps nap.</h2><p id="sl-p">Their memory comes back.</p></div>
+
+    <div class="sl-row" id="sl-r0" style="top: 420px"><img id="sl-i0" src="assets/icons/whatsapp.svg" alt="" /><b class="sl-z" id="sl-z0">z</b><span class="sl-name">WhatsApp</span><div class="sl-track"><div class="sl-fill" id="sl-f0"></div></div><div class="sl-state"><span class="sl-awake" id="sl-a0">Awake</span><span class="sl-asleep" id="sl-s0">Asleep</span></div></div>
+    <div class="sl-row" id="sl-r1" style="top: 516px"><img id="sl-i1" src="assets/icons/slack.svg" alt="" /><span class="sl-name">Slack</span><div class="sl-track"><div class="sl-fill" id="sl-f1"></div></div><div class="sl-state"><span class="sl-awake">Open</span></div></div>
+    <div class="sl-row" id="sl-r2" style="top: 612px"><img id="sl-i2" src="assets/icons/discord.png" alt="" /><b class="sl-z" id="sl-z2">z</b><span class="sl-name">Discord</span><div class="sl-track"><div class="sl-fill" id="sl-f2"></div></div><div class="sl-state"><span class="sl-awake" id="sl-a2">Awake</span><span class="sl-asleep" id="sl-s2">Asleep</span></div></div>
+    <div class="sl-row" id="sl-r3" style="top: 708px"><img id="sl-i3" src="assets/icons/gmail.png" alt="" /><b class="sl-z" id="sl-z3">z</b><span class="sl-name">Gmail</span><div class="sl-track"><div class="sl-fill" id="sl-f3"></div></div><div class="sl-state"><span class="sl-awake" id="sl-a3">Awake</span><span class="sl-asleep" id="sl-s3">Asleep</span></div></div>
+    <div class="sl-row" id="sl-r4" style="top: 804px"><img id="sl-i4" src="assets/icons/telegram.png" alt="" /><b class="sl-z" id="sl-z4">z</b><span class="sl-name">Telegram</span><div class="sl-track"><div class="sl-fill" id="sl-f4"></div></div><div class="sl-state"><span class="sl-awake" id="sl-a4">Awake</span><span class="sl-asleep" id="sl-s4">Asleep</span></div></div>
+    <div class="sl-row" id="sl-r5" style="top: 900px"><img id="sl-i5" src="assets/icons/spotify.svg" alt="" /><span class="sl-name">Spotify</span><div class="sl-track"><div class="sl-fill" id="sl-f5"></div></div><div class="sl-state"><span class="sl-awake">Open</span></div></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const widths = [0.72, 0.58, 0.66, 0.8, 0.5, 0.62];
+      widths.forEach((w, i) => gsap.set("#sl-f" + i, { scaleX: w }));
+
+      tl.fromTo("#sl-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 0);
+      tl.fromTo("#sl-p", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.25);
+      for (let i = 0; i < 6; i++) {
+        tl.fromTo("#sl-r" + i, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.15 + i * 0.08);
+        tl.fromTo("#sl-f" + i, { scaleX: 0 }, { scaleX: widths[i], duration: 0.6, ease: "power3.out" }, 0.2 + i * 0.08);
+      }
+
+      // The idle ones fall asleep: memory drains, the icon dims, a "z" floats up.
+      [0, 2, 3, 4].forEach((i, n) => {
+        const t = 1.3 + n * 0.32;
+        tl.to("#sl-f" + i, { scaleX: 0.04, backgroundColor: "#48484a", duration: 0.55, ease: "power3.inOut" }, t);
+        tl.to("#sl-i" + i, { opacity: 0.35, duration: 0.3 }, t + 0.1);
+        tl.to("#sl-a" + i, { opacity: 0, duration: 0.2 }, t + 0.25);
+        tl.fromTo("#sl-s" + i, { opacity: 0 }, { opacity: 1, duration: 0.2 }, t + 0.3);
+        tl.fromTo("#sl-z" + i, { opacity: 0, y: 14, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2.2)" }, t + 0.2);
+      });
+
+      window.__timelines["sleep"] = tl;
+    })();
+  </script>
+</template>

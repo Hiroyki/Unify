@@ -1,0 +1,155 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #dn-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    .dn-card {
+      position: absolute;
+      width: 440px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 22px;
+      border-radius: 26px;
+      background: #1c1c1e;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .dn-card img {
+      width: 60px;
+      height: 60px;
+      flex: none;
+      object-fit: contain;
+    }
+    .dn-card div {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .dn-card b {
+      font: 700 28px/1 "Inter", sans-serif;
+    }
+    .dn-card span {
+      font: 400 28px/1 "Inter", sans-serif;
+      color: #a1a1a6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #dn-panel {
+      position: absolute;
+      left: 510px;
+      top: 700px;
+      width: 900px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 0 50px;
+      border-radius: 48px;
+      background: #161618;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 100px rgba(0, 0, 0, 0.8);
+      z-index: 5;
+    }
+    #dn-moon {
+      width: 84px;
+      height: 84px;
+      flex: none;
+    }
+    #dn-label {
+      flex: 1;
+      font: 700 58px/1 "Inter", sans-serif;
+    }
+    #dn-track {
+      position: relative;
+      width: 200px;
+      height: 116px;
+      border-radius: 58px;
+      background: #3a3a3c;
+    }
+    #dn-knob {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    #dn-title {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 250px;
+      text-align: center;
+      font: 900 170px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #dn-title span {
+      color: #8e8cff;
+    }
+  </style>
+
+  <div id="root" data-composition-id="dnd" data-width="1920" data-height="1080">
+    <div id="dn-bg"></div>
+
+    <div id="dn-cards" data-layout-ignore>
+      <div class="dn-card" id="dn-c0" style="left: 120px; top: 90px"><img src="assets/icons/slack.svg" alt="" /><div><b>#launch</b><span>@you one more thing</span></div></div>
+      <div class="dn-card" id="dn-c1" style="left: 1360px; top: 120px"><img src="assets/icons/whatsapp.svg" alt="" /><div><b>Family</b><span>27 new messages</span></div></div>
+      <div class="dn-card" id="dn-c2" style="left: 740px; top: 60px"><img src="assets/icons/gmail.png" alt="" /><div><b>Promotions</b><span>Last chance: 50% off</span></div></div>
+      <div class="dn-card" id="dn-c3" style="left: 280px; top: 330px"><img src="assets/icons/discord.png" alt="" /><div><b>#general</b><span>@everyone</span></div></div>
+      <div class="dn-card" id="dn-c4" style="left: 1180px; top: 360px"><img src="assets/icons/teams.png" alt="" /><div><b>Sync</b><span>Meeting moved again</span></div></div>
+      <div class="dn-card" id="dn-c5" style="left: 760px; top: 300px"><img src="assets/icons/instagram.png" alt="" /><div><b>nadia.r</b><span>sent you a reel</span></div></div>
+      <div class="dn-card" id="dn-c6" style="left: 60px; top: 540px"><img src="assets/icons/telegram.png" alt="" /><div><b>Alex</b><span>you there?</span></div></div>
+      <div class="dn-card" id="dn-c7" style="left: 1440px; top: 560px"><img src="assets/icons/messenger.png" alt="" /><div><b>Rani</b><span>??</span></div></div>
+    </div>
+
+    <div id="dn-panel">
+      <svg id="dn-moon" viewBox="0 0 24 24"><path id="dn-moon-path" d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z" fill="none" stroke="#86868b" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      <span id="dn-label">Do Not Disturb</span>
+      <span id="dn-track"><span id="dn-knob"></span></span>
+    </div>
+
+    <div id="dn-tw" class="clip" data-start="1.85" data-duration="1.65"><h1 id="dn-title">Quiet <span>on demand.</span></h1></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const tilt = [-3, 2, 1, -2, 3, -1, 2, -3];
+      for (let i = 0; i < 8; i++) gsap.set("#dn-c" + i, { opacity: 0 });
+
+      // The noise comes back.
+      for (let i = 0; i < 8; i++) {
+        tl.fromTo("#dn-c" + i, { opacity: 0, y: -140, rotation: 0, scale: 0.8 }, { opacity: 1, y: 0, rotation: tilt[i], scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 0.1 + i * 0.11);
+      }
+      tl.fromTo("#dn-panel", { y: 220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 0.5);
+
+      // One switch.
+      tl.to("#dn-knob", { x: 76, duration: 0.25, ease: "back.out(2)" }, 1.4);
+      tl.to("#dn-track", { backgroundColor: "#5e5ce6", duration: 0.2 }, 1.4);
+      tl.to("#dn-moon-path", { attr: { fill: "#8e8cff", stroke: "#8e8cff" }, duration: 0.2 }, 1.42);
+      tl.fromTo("#dn-moon", { rotation: 0, scale: 1 }, { rotation: -20, scale: 1.2, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 1.42);
+
+      // ...and every notification drops away.
+      for (let i = 0; i < 8; i++) {
+        tl.to("#dn-c" + i, { y: 1100, rotation: tilt[i] * 8, duration: 0.7, ease: "power2.in" }, 1.5 + (i % 4) * 0.05);
+      }
+
+      // The panel makes room for the line.
+      tl.to("#dn-panel", { y: 60, duration: 0.4, ease: "power3.inOut" }, 1.8);
+      tl.fromTo("#dn-title", { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power4.out" }, 1.85);
+
+      window.__timelines["dnd"] = tl;
+    })();
+  </script>
+</template>

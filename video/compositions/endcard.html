@@ -1,0 +1,152 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Outfit", sans-serif;
+      color: #f5f5f7;
+    }
+    #ec-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 900px 520px at 960px 420px, #071a36 0%, #000 70%);
+    }
+    /* lockup: mascot + wordmark, about 35% of the frame width, centred */
+    #ec-mascot {
+      position: absolute;
+      left: 612px;
+      top: 250px;
+      width: 200px;
+      height: 200px;
+    }
+    #ec-squash {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 22px 50px rgba(13, 74, 156, 0.6));
+    }
+    #ec-squash svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #ec-word {
+      position: absolute;
+      left: 846px;
+      top: 250px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      padding-right: 24px;
+      font: 800 184px/1 "Outfit", sans-serif;
+      letter-spacing: -0.04em;
+    }
+    #ec-soon {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 540px;
+      text-align: center;
+      font: 600 58px/1.2 "Outfit", sans-serif;
+      letter-spacing: -0.01em;
+      color: #2997ff;
+    }
+    #ec-platforms {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 650px;
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+    }
+    .ec-os {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 112px;
+      padding: 0 40px 0 30px;
+      border-radius: 999px;
+      background: #121214;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.6);
+      font: 600 46px/1 "Outfit", sans-serif;
+    }
+    .ec-os img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+    }
+  </style>
+
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <div id="ec-bg"></div>
+
+    <div id="ec-mascot">
+      <div id="ec-squash">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+          <defs>
+            <clipPath id="ec-tile"><rect width="256" height="256" rx="57.6" /></clipPath>
+            <clipPath id="ec-l"><path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" /></clipPath>
+            <clipPath id="ec-r"><path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#ec-tile)">
+            <rect width="256" height="256" fill="#0d4a9c" />
+            <g id="ec-eyeL">
+              <path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" fill="#f2e6cc" />
+              <g clip-path="url(#ec-l)"><ellipse id="ec-pupilL" cx="72" cy="89.5" rx="16" ry="22" fill="#121212" /></g>
+            </g>
+            <g id="ec-eyeR">
+              <path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" fill="#f2e6cc" />
+              <g clip-path="url(#ec-r)"><ellipse id="ec-pupilR" cx="186" cy="85.8" rx="16.8" ry="22" fill="#121212" /></g>
+            </g>
+            <path d="M123 173L142 166.5" stroke="#f0692a" stroke-width="7" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div id="ec-word">Unify</div>
+
+    <div id="ec-end" class="clip" data-start="2.3" data-duration="4.2">
+      <p id="ec-soon">Coming soon to</p>
+      <div id="ec-platforms">
+        <div class="ec-os" id="ec-win"><img src="assets/logos/windows.svg" alt="" />Windows</div>
+        <div class="ec-os" id="ec-mac"><img src="assets/logos/apple.svg" alt="" />macOS</div>
+        <div class="ec-os" id="ec-lnx"><img src="assets/logos/linux.svg" alt="" />Linux</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const eyes = ["#ec-eyeL", "#ec-eyeR"];
+      const pupils = ["#ec-pupilL", "#ec-pupilR"];
+
+      // The mascot drops in and lands with a squash.
+      tl.fromTo("#ec-mascot", { y: -420, rotation: -8 }, { y: 0, rotation: 0, duration: 0.5, ease: "power3.in" }, 0);
+      tl.fromTo("#ec-squash", { scaleX: 1, scaleY: 1 }, { scaleX: 1.14, scaleY: 0.84, duration: 0.08, ease: "power2.out", transformOrigin: "50% 100%" }, 0.5);
+      tl.to("#ec-squash", { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1, 0.45)", transformOrigin: "50% 100%" }, 0.58);
+
+      // It glances at the wordmark as it wipes in, then looks at you.
+      tl.fromTo(pupils, { x: 0, y: 0 }, { x: 12, y: 6, duration: 0.3, ease: "power2.out" }, 1.0);
+      tl.fromTo("#ec-word", { clipPath: "inset(0% 100% 0% 0%)", x: -30 }, { clipPath: "inset(0% 0% 0% 0%)", x: 0, duration: 0.7, ease: "power3.out" }, 1.05);
+      tl.to(pupils, { x: 0, y: 15, duration: 0.35, ease: "power2.inOut" }, 1.9);
+
+      // "Coming soon to" and the three platforms pop in one by one; the mascot watches them land.
+      tl.fromTo("#ec-soon", { y: 26, opacity: 0, scale: 1.15 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" }, 2.3);
+      [["#ec-win", 3.0, -14], ["#ec-mac", 3.25, 0], ["#ec-lnx", 3.5, 14]].forEach(([el, t, look]) => {
+        tl.fromTo(el, { y: 60, scale: 0.6, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" }, t);
+        tl.to(pupils, { x: look, y: 16, duration: 0.18, ease: "power2.out" }, t);
+      });
+      tl.to(pupils, { x: 0, y: 15, duration: 0.3, ease: "power2.inOut" }, 4.0);
+
+      // Blinks.
+      [1.6, 4.4, 5.9].forEach((t) => {
+        tl.to(eyes, { scaleY: 0.08, duration: 0.07, ease: "power2.in", transformOrigin: "50% 50%" }, t);
+        tl.to(eyes, { scaleY: 1, duration: 0.12, ease: "power2.out", transformOrigin: "50% 50%" }, t + 0.08);
+      });
+
+      window.__timelines["endcard"] = tl;
+    })();
+  </script>
+</template>

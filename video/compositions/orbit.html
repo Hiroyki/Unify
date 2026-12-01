@@ -1,0 +1,164 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #ob-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 1400px 540px, #0b2a57 0%, #04101f 38%, #000 70%);
+    }
+    #ob-text {
+      position: absolute;
+      left: 120px;
+      top: 360px;
+      z-index: 6;
+    }
+    #ob-text h2 {
+      font: 900 132px/1.02 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #ob-text h2 + h2 {
+      color: #2997ff;
+    }
+    .ob-ring {
+      position: absolute;
+      left: 1400px;
+      top: 540px;
+      width: 0;
+      height: 0;
+    }
+    .ob-path {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .ob-ic {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+    .ob-ic img {
+      position: absolute;
+      left: -36px;
+      top: -36px;
+      width: 72px;
+      height: 72px;
+      padding: 11px;
+      border-radius: 18px;
+      background: #f5f5f7;
+      object-fit: contain;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    #ob-m {
+      position: absolute;
+      left: 1290px;
+      top: 430px;
+      width: 220px;
+      height: 220px;
+      z-index: 5;
+      filter: drop-shadow(0 20px 60px rgba(41, 151, 255, 0.45));
+    }
+    #ob-m svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+
+  <div id="root" data-composition-id="orbit" data-width="1920" data-height="1080">
+    <div id="ob-bg"></div>
+
+    <div id="ob-text"><h2 id="ob-t1">28 services.</h2><h2 id="ob-t2">One window.</h2></div>
+
+    <div id="ob-rings" data-layout-ignore>
+      <div class="ob-ring" id="ob-r1">
+        <div class="ob-path" style="left: -200px; top: -200px; width: 400px; height: 400px"></div>
+        <div class="ob-ic" style="left: 200px; top: 0px"><img src="assets/icons/whatsapp.svg" alt="" /></div>
+        <div class="ob-ic" style="left: 100px; top: 173px"><img src="assets/icons/slack.svg" alt="" /></div>
+        <div class="ob-ic" style="left: -100px; top: 173px"><img src="assets/icons/gmail.png" alt="" /></div>
+        <div class="ob-ic" style="left: -200px; top: 0px"><img src="assets/icons/discord.png" alt="" /></div>
+        <div class="ob-ic" style="left: -100px; top: -173px"><img src="assets/icons/telegram.png" alt="" /></div>
+        <div class="ob-ic" style="left: 100px; top: -173px"><img src="assets/icons/spotify.svg" alt="" /></div>
+      </div>
+      <div class="ob-ring" id="ob-r2">
+        <div class="ob-path" style="left: -330px; top: -330px; width: 660px; height: 660px"></div>
+        <div class="ob-ic" style="left: 330px; top: 0px"><img src="assets/icons/instagram.png" alt="" /></div>
+        <div class="ob-ic" style="left: 206px; top: 258px"><img src="assets/icons/messenger.png" alt="" /></div>
+        <div class="ob-ic" style="left: -73px; top: 322px"><img src="assets/icons/teams.png" alt="" /></div>
+        <div class="ob-ic" style="left: -297px; top: 143px"><img src="assets/icons/linkedin.png" alt="" /></div>
+        <div class="ob-ic" style="left: -297px; top: -143px"><img src="assets/icons/notion.png" alt="" /></div>
+        <div class="ob-ic" style="left: -73px; top: -322px"><img src="assets/icons/x.png" alt="" /></div>
+        <div class="ob-ic" style="left: 206px; top: -258px"><img src="assets/icons/claude.png" alt="" /></div>
+      </div>
+      <div class="ob-ring" id="ob-r3">
+        <div class="ob-path" style="left: -460px; top: -460px; width: 920px; height: 920px"></div>
+        <div class="ob-ic" style="left: 460px; top: 0px"><img src="assets/icons/chatgpt.png" alt="" /></div>
+        <div class="ob-ic" style="left: 325px; top: 325px"><img src="assets/icons/trello.png" alt="" /></div>
+        <div class="ob-ic" style="left: 0px; top: 460px"><img src="assets/icons/facebook.png" alt="" /></div>
+        <div class="ob-ic" style="left: -325px; top: 325px"><img src="assets/icons/youtubemusic.png" alt="" /></div>
+        <div class="ob-ic" style="left: -460px; top: 0px"><img src="assets/icons/outlook.png" alt="" /></div>
+        <div class="ob-ic" style="left: -325px; top: -325px"><img src="assets/icons/threads.png" alt="" /></div>
+        <div class="ob-ic" style="left: 0px; top: -460px"><img src="assets/icons/gemini.png" alt="" /></div>
+        <div class="ob-ic" style="left: 325px; top: -325px"><img src="assets/icons/proton.png" alt="" /></div>
+      </div>
+    </div>
+
+    <div id="ob-m">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+        <defs>
+          <clipPath id="ob-tile"><rect width="256" height="256" rx="57.6" /></clipPath>
+          <clipPath id="ob-l"><path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" /></clipPath>
+          <clipPath id="ob-r"><path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" /></clipPath>
+        </defs>
+        <g clip-path="url(#ob-tile)">
+          <rect width="256" height="256" fill="#0d4a9c" />
+          <path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" fill="#f2e6cc" />
+          <g clip-path="url(#ob-l)"><ellipse class="ob-pupil" cx="72" cy="89.5" rx="16" ry="22" fill="#121212" /></g>
+          <path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" fill="#f2e6cc" />
+          <g clip-path="url(#ob-r)"><ellipse class="ob-pupil" cx="186" cy="85.8" rx="16.8" ry="22" fill="#121212" /></g>
+          <path d="M123 173L142 166.5" stroke="#f0692a" stroke-width="7" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const rings = [["#ob-r1", 100], ["#ob-r2", -70], ["#ob-r3", 50]];
+      // the whole system at 86% so the outer ring clears the headline on the left
+      rings.forEach(([r]) => gsap.set(r, { scale: 0.86 }));
+
+      tl.fromTo("#ob-m", { scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2)" }, 0);
+      tl.fromTo(".ob-path", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0.1);
+
+      // Icons burst out of the mascot onto their orbits.
+      document.querySelectorAll("#root .ob-ic").forEach((el, i) => {
+        const x = parseFloat(el.style.left);
+        const y = parseFloat(el.style.top);
+        tl.fromTo(el, { x: -x, y: -y, scale: 0 }, { x: 0, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 0.25 + i * 0.035);
+      });
+
+      // Rings turn; each icon counter-turns so it stays upright.
+      rings.forEach(([r, deg]) => {
+        tl.fromTo(r, { rotation: 0 }, { rotation: deg, duration: 3.2, ease: "none" }, 0.1);
+        tl.fromTo(r + " .ob-ic img", { rotation: 0 }, { rotation: -deg, duration: 3.2, ease: "none" }, 0.1);
+      });
+
+      tl.fromTo("#ob-t1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" }, 0.5);
+      tl.fromTo("#ob-t2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" }, 0.8);
+      tl.fromTo(".ob-pupil", { y: 0 }, { y: 15, duration: 0.3 }, 1.0);
+
+      // Everything is pulled back into the mascot, which then dives at the camera.
+      tl.to("#ob-text", { opacity: 0, x: -80, duration: 0.3, ease: "power2.in" }, 3.25);
+      rings.forEach(([r]) => tl.to(r, { scale: 0, duration: 0.42, ease: "power3.in" }, 3.3));
+      tl.to("#ob-m", { scale: 7, opacity: 0, duration: 0.4, ease: "power3.in" }, 3.55);
+
+      window.__timelines["orbit"] = tl;
+    })();
+  </script>
+</template>

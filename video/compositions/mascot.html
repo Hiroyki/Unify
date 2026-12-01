@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #ms-bg {
+      position: absolute;
+      inset: 0;
+      background: #0d4a9c;
+    }
+    #ms-m {
+      position: absolute;
+      left: 660px;
+      top: 240px;
+      width: 600px;
+      height: 600px;
+      z-index: 5;
+    }
+    #ms-squash {
+      width: 100%;
+      height: 100%;
+    }
+    #ms-squash svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .ms-chip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 26px 0 16px;
+      border-radius: 44px;
+      background: #2a2a2d;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      font: 700 32px/1 "Inter", sans-serif;
+      white-space: nowrap;
+      z-index: 7;
+    }
+    .ms-chip img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+  </style>
+
+  <div id="root" data-composition-id="mascot" data-width="1920" data-height="1080">
+    <div id="ms-bg"></div>
+
+    <!-- Tabs flying in to be eaten -->
+    <div id="ms-chips" data-layout-ignore>
+      <div class="ms-chip" id="ms-k0"><img src="assets/icons/whatsapp.svg" alt="" />WhatsApp</div>
+      <div class="ms-chip" id="ms-k1"><img src="assets/icons/slack.svg" alt="" />Slack</div>
+      <div class="ms-chip" id="ms-k2"><img src="assets/icons/gmail.png" alt="" />Gmail</div>
+      <div class="ms-chip" id="ms-k3"><img src="assets/icons/discord.png" alt="" />Discord</div>
+      <div class="ms-chip" id="ms-k4"><img src="assets/icons/telegram.png" alt="" />Telegram</div>
+      <div class="ms-chip" id="ms-k5"><img src="assets/icons/instagram.png" alt="" />Instagram</div>
+      <div class="ms-chip" id="ms-k6"><img src="assets/icons/teams.png" alt="" />Teams</div>
+      <div class="ms-chip" id="ms-k7"><img src="assets/icons/spotify.svg" alt="" />Spotify</div>
+      <div class="ms-chip" id="ms-k8"><img src="assets/icons/messenger.png" alt="" />Messenger</div>
+      <div class="ms-chip" id="ms-k9"><img src="assets/icons/notion.png" alt="" />Notion</div>
+    </div>
+
+    <!-- Unify's mascot (same artwork as logo.js) -->
+    <div id="ms-m">
+      <div id="ms-squash">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+          <defs>
+            <clipPath id="ms-tile"><rect width="256" height="256" rx="57.6" /></clipPath>
+            <clipPath id="ms-l"><path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" /></clipPath>
+            <clipPath id="ms-r"><path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#ms-tile)">
+            <rect width="256" height="256" fill="#0d4a9c" />
+            <g id="ms-eyeL">
+              <path d="M31 97Q31 91 37 90.8L110 88.7Q116 88.5 116 94.5L116 125.5Q116 151.5 90 151.5L57 151.5Q31 151.5 31 125.5Z" fill="#f2e6cc" />
+              <g clip-path="url(#ms-l)"><ellipse id="ms-pupilL" cx="72" cy="89.5" rx="16" ry="22" fill="#121212" /></g>
+            </g>
+            <g id="ms-eyeR">
+              <path d="M140 93.2Q140 87.2 146 87L220 84.7Q226 84.5 226 90.5L226 122Q226 148 200 148L166 148Q140 148 140 122Z" fill="#f2e6cc" />
+              <g clip-path="url(#ms-r)"><ellipse id="ms-pupilR" cx="186" cy="85.8" rx="16.8" ry="22" fill="#121212" /></g>
+            </g>
+            <path id="ms-mouth" d="M123 173L142 166.5" stroke="#f0692a" stroke-width="7" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const eyes = ["#ms-eyeL", "#ms-eyeR"];
+      const pupils = ["#ms-pupilL", "#ms-pupilR"];
+      // Where the mouth sits on screen while zoomed in (measured from a rendered frame).
+      const MOUTH = { x: 995, y: 795 };
+      const CHIP_HALF = { w: 130, h: 44 }; // a chip's centre relative to its top-left
+
+      // Frame 0: so close the face fills the frame; it is still half asleep.
+      gsap.set("#ms-m", { scale: 3.2, y: -60 });
+      tl.fromTo("#ms-m", { scale: 3.2, y: -60 }, { scale: 3.2, y: -60, duration: 0.01 }, 0);
+
+      // Wakes up: blink, then looks left and right at the incoming tabs.
+      tl.to(eyes, { scaleY: 0.1, duration: 0.08, transformOrigin: "50% 50%", ease: "power2.in" }, 0.35);
+      tl.to(eyes, { scaleY: 1.12, duration: 0.25, transformOrigin: "50% 50%", ease: "back.out(3)" }, 0.45);
+      tl.fromTo(pupils, { x: 0, y: 0 }, { x: -14, y: 10, duration: 0.25, ease: "power2.out" }, 0.75);
+      tl.to(pupils, { x: 14, y: 10, duration: 0.25, ease: "power2.out" }, 1.05);
+      tl.to(pupils, { x: 0, y: 16, duration: 0.25, ease: "power2.out" }, 1.35);
+
+      // Tabs fly in from every edge straight into its mouth.
+      const starts = [[-300, 120], [2000, 160], [-320, 700], [2050, 760], [300, -150], [1500, -150], [-300, 420], [2050, 420], [700, 1150], [1300, 1150]];
+      starts.forEach(([sx, sy], i) => {
+        const t = 1.05 + i * 0.12;
+        tl.fromTo("#ms-k" + i, { x: sx, y: sy, scale: 1, rotation: i % 2 ? 18 : -18, opacity: 1 },
+          { x: MOUTH.x - CHIP_HALF.w, y: MOUTH.y - CHIP_HALF.h, scale: 0.15, rotation: 0, opacity: 0, duration: 0.42, ease: "power2.in" }, t);
+      });
+
+      // Gulp, gulp, gulp.
+      [1.32, 1.62, 1.92].forEach((t) => {
+        tl.to("#ms-squash", { scaleX: 1.05, scaleY: 0.93, duration: 0.07, ease: "power2.out", transformOrigin: "50% 70%" }, t);
+        tl.to("#ms-squash", { scaleX: 1, scaleY: 1, duration: 0.18, ease: "back.out(3)", transformOrigin: "50% 70%" }, t + 0.07);
+      });
+
+      // Satisfied blink, eyes settle back to sleepy.
+      tl.to(eyes, { scaleY: 0.1, duration: 0.08, transformOrigin: "50% 50%" }, 2.55);
+      tl.to(eyes, { scaleY: 1, duration: 0.2, transformOrigin: "50% 50%" }, 2.64);
+
+      // Camera pulls back: the face becomes a tile on black.
+      tl.to("#ms-m", { scale: 1, y: 0, duration: 1.1, ease: "power3.inOut" }, 3.0);
+      tl.fromTo("#ms-bg", { backgroundColor: "#0d4a9c" }, { backgroundColor: "#000000", duration: 0.9, ease: "power2.inOut" }, 3.15);
+      tl.to(pupils, { x: 0, y: 15, duration: 0.3 }, 3.4);
+
+      window.__timelines["mascot"] = tl;
+    })();
+  </script>
+</template>

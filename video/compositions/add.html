@@ -1,0 +1,70 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #ad-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #ad-title {
+      position: absolute;
+      left: 120px;
+      top: 330px;
+      z-index: 4;
+    }
+    #ad-title h2 {
+      font: 900 118px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #ad-title p {
+      margin-top: 26px;
+      width: 560px;
+      font: 400 46px/1.25 "Inter", sans-serif;
+      color: #a1a1a6;
+      letter-spacing: -0.02em;
+    }
+    /* the real "Add a service" sheet: a capture of the app */
+    #ad-win {
+      position: absolute;
+      left: 580px;
+      top: 160px;
+      width: 1368px;
+      height: 720px;
+      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 120px rgba(0, 0, 0, 0.8);
+      transform-origin: 0 0;
+    }
+    #ad-win img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1368px;
+      height: 720px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="add" data-width="1920" data-height="1080">
+    <div id="ad-bg"></div>
+    <div id="ad-win" data-layout-allow-overflow><img src="assets/ui/add.png" alt="Unify's Add a service sheet" /></div>
+    <div id="ad-title" data-layout-allow-overlap><h2 id="ad-h">Add anything.</h2><p id="ad-p">28 services ready to go, or paste any web address.</p></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // The sheet slides in from the right and the camera drifts down its categories.
+      tl.fromTo("#ad-win", { x: 500, y: 0, scale: 1.25, opacity: 0 }, { x: 0, y: 0, scale: 1.25, opacity: 1, duration: 0.55, ease: "power3.out" }, 0);
+      tl.to("#ad-win", { y: -140, duration: 3.2, ease: "power1.inOut" }, 0.6);
+      tl.fromTo("#ad-h", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" }, 0.25);
+      tl.fromTo("#ad-p", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.55);
+
+      window.__timelines["add"] = tl;
+    })();
+  </script>
+</template>

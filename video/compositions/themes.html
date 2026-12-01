@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #th-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #th-title {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 80px;
+      text-align: center;
+      font: 900 150px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #th-title span {
+      display: inline-block;
+    }
+    /* the real welcome screen, black and white captures */
+    #th-win {
+      position: absolute;
+      left: 276px;
+      top: 308px;
+      width: 1368px;
+      height: 720px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 120px rgba(0, 0, 0, 0.8);
+    }
+    #th-win img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1368px;
+      height: 720px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="themes" data-width="1920" data-height="1080">
+    <div id="th-bg"></div>
+    <h1 id="th-title"><span id="th-w1">Black</span> <span id="th-w2">or white.</span></h1>
+    <div id="th-win" data-layout-allow-overflow>
+      <img id="th-dark" src="assets/ui/welcome.png" alt="Unify welcome screen, black" />
+      <img id="th-light" src="assets/ui/welcome-light.png" alt="Unify welcome screen, white" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // the theme button sits near the bottom of the sidebar in the capture
+      const BTN = "41px 628px";
+      gsap.set("#th-win", { scale: 1.05 });
+      gsap.set("#th-light", { clipPath: `circle(0px at ${BTN})` });
+
+      tl.fromTo("#th-win", { y: 200, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1.05, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#th-w1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 0.1);
+
+      // Same circular reveal the app uses when you switch theme.
+      tl.fromTo("#th-light", { clipPath: `circle(0px at ${BTN})` }, { clipPath: `circle(1600px at ${BTN})`, duration: 0.7, ease: "power2.inOut" }, 1.0);
+      tl.fromTo("#th-w2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" }, 1.05);
+      tl.to("#th-bg", { backgroundColor: "#f5f5f7", duration: 0.7, ease: "power2.inOut" }, 1.0);
+      tl.to("#th-title", { color: "#1d1d1f", duration: 0.5 }, 1.1);
+
+      tl.to("#th-win", { scale: 1.12, duration: 1.6, ease: "power1.inOut" }, 1.7);
+
+      window.__timelines["themes"] = tl;
+    })();
+  </script>
+</template>

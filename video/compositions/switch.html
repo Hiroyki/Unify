@@ -1,0 +1,145 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #sw-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #sw-title {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 36px;
+      text-align: center;
+      font: 900 104px/1 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    /* the real app, one capture per active service, same framing as the sidebar scene */
+    #sw-win {
+      position: absolute;
+      left: 276px;
+      top: 240px;
+      width: 1368px;
+      height: 600px;
+      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 120px rgba(0, 0, 0, 0.8);
+    }
+    #sw-win img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1368px;
+      height: 720px;
+    }
+    #sw-bar {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 945px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+    .sw-key {
+      height: 96px;
+      min-width: 96px;
+      padding: 0 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: linear-gradient(#3a3a3d, #232325);
+      box-shadow: 0 8px 0 #111113, inset 0 2px 0 rgba(255, 255, 255, 0.12);
+      font: 700 52px/1 "Inter", sans-serif;
+    }
+    #sw-num {
+      position: relative;
+      width: 96px;
+      overflow: hidden;
+    }
+    #sw-digits {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 96px;
+    }
+    #sw-digits b {
+      display: block;
+      height: 96px;
+      line-height: 96px;
+      text-align: center;
+      color: #2997ff;
+    }
+    #sw-name {
+      position: relative;
+      width: 440px;
+      height: 70px;
+      margin-left: 18px;
+      font: 700 56px/70px "Inter", sans-serif;
+    }
+    #sw-name span {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="switch" data-width="1920" data-height="1080">
+    <div id="sw-bg"></div>
+    <h1 id="sw-title">Hop between them.</h1>
+
+    <div id="sw-win" data-layout-allow-overflow>
+      <img id="sw-s0" src="assets/ui/spotify.png" alt="Unify with Spotify open" />
+      <img id="sw-s1" src="assets/ui/chatgpt.png" alt="Unify with ChatGPT open" />
+      <img id="sw-s2" src="assets/ui/ytmusic.png" alt="Unify with YouTube Music open" />
+      <img id="sw-s3" src="assets/ui/slack.png" alt="Unify with Slack open" />
+      <img id="sw-s4" src="assets/ui/notion.png" alt="Unify with Notion open" />
+    </div>
+
+    <div id="sw-bar">
+      <div class="sw-key">Ctrl</div>
+      <div class="sw-key" id="sw-num"><div id="sw-digits"><b>6</b><b>7</b><b>8</b><b>2</b><b>9</b></div></div>
+      <div id="sw-name" data-layout-allow-overlap>
+        <span id="sw-n0">Spotify</span><span id="sw-n1">ChatGPT</span><span id="sw-n2">YouTube Music</span><span id="sw-n3">Slack</span><span id="sw-n4">Notion</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const CUTS = [1.0, 2.0, 3.0, 4.0];
+      gsap.set("#sw-win", { scale: 1.25 });
+      for (let i = 1; i < 5; i++) gsap.set(["#sw-s" + i, "#sw-n" + i], { opacity: 0 });
+
+      tl.fromTo("#sw-title", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 0.1);
+      tl.fromTo("#sw-bar", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, 0.2);
+
+      CUTS.forEach((t, k) => {
+        const i = k + 1;
+        // the number key is pressed and rolls to the next digit...
+        tl.to("#sw-num", { y: 8, duration: 0.05, ease: "power2.in" }, t - 0.05);
+        tl.to("#sw-num", { y: 0, duration: 0.16, ease: "back.out(3)" }, t);
+        tl.to("#sw-digits", { y: -96 * i, duration: 0.2, ease: "power3.out" }, t - 0.02);
+        // ...and Unify switches to that service.
+        tl.fromTo("#sw-s" + i, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, t);
+        tl.fromTo("#sw-win", { scale: 1.27 }, { scale: 1.25, duration: 0.3, ease: "power3.out" }, t);
+        tl.to("#sw-n" + (i - 1), { opacity: 0, y: -24, duration: 0.15, ease: "power2.in" }, t - 0.02);
+        tl.fromTo("#sw-n" + i, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, t + 0.04);
+      });
+
+      // Hold on Notion and lean in a little before the palette opens.
+      tl.to("#sw-win", { scale: 1.32, duration: 1.6, ease: "power1.inOut" }, 4.3);
+
+      window.__timelines["switch"] = tl;
+    })();
+  </script>
+</template>

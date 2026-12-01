@@ -1,0 +1,277 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Inter", sans-serif;
+      color: #f5f5f7;
+    }
+    #pl-bg {
+      position: absolute;
+      inset: 0;
+      background: #000;
+    }
+    #pl-win {
+      position: absolute;
+      left: 276px;
+      top: 240px;
+      width: 1368px;
+      height: 600px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+    #pl-win img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1368px;
+      height: 720px;
+    }
+    /* giant keycaps */
+    .pl-key {
+      position: absolute;
+      top: 400px;
+      height: 260px;
+      display: grid;
+      place-items: center;
+      border-radius: 44px;
+      background: linear-gradient(#3a3a3d, #232325);
+      box-shadow: 0 18px 0 #111113, 0 40px 80px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+      font: 700 110px/1 "Inter", sans-serif;
+      z-index: 6;
+    }
+    #pl-ctrl {
+      left: 560px;
+      width: 420px;
+    }
+    #pl-k {
+      left: 1040px;
+      width: 300px;
+    }
+    /* the palette, rebuilt at ~1.6x with the app's real labels */
+    #pl-pal {
+      position: absolute;
+      left: 410px;
+      top: 150px;
+      width: 1100px;
+      border-radius: 30px;
+      background: #161618;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 40px 120px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      z-index: 5;
+    }
+    .pl-search {
+      position: relative;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 34px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .pl-search svg {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      fill: none;
+      stroke: #86868b;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    #pl-ph {
+      position: absolute;
+      left: 92px;
+      font: 400 34px/1 "Inter", sans-serif;
+      color: #86868b;
+      white-space: nowrap;
+    }
+    #pl-q {
+      font: 400 40px/1 "Inter", sans-serif;
+      display: flex;
+      align-items: center;
+    }
+    #pl-caret {
+      display: inline-block;
+      width: 3px;
+      height: 44px;
+      margin-left: 3px;
+      background: #2997ff;
+    }
+    .pl-lists {
+      position: relative;
+      height: 556px;
+    }
+    .pl-list {
+      position: absolute;
+      inset: 0;
+      padding: 10px 12px;
+    }
+    .pl-group {
+      padding: 22px 20px 12px;
+      color: #86868b;
+      font: 700 28px/1 "Inter", sans-serif;
+      letter-spacing: 0.06em;
+    }
+    .pl-row {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 20px;
+      border-radius: 16px;
+      font: 700 32px/1 "Inter", sans-serif;
+    }
+    .pl-row img {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      padding: 6px;
+      border-radius: 12px;
+      background: #fff;
+      object-fit: contain;
+    }
+    .pl-glyph {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #86868b;
+      display: grid;
+      place-items: center;
+      font: 700 28px/1 "Inter", sans-serif;
+    }
+    .pl-row span {
+      flex: 1;
+    }
+    .pl-row small {
+      color: #86868b;
+      font: 400 28px/1 "Inter", sans-serif;
+    }
+    .pl-row.on {
+      background: #2997ff;
+    }
+    .pl-row.on small {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .pl-foot {
+      height: 70px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 34px;
+      padding: 0 34px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      color: #86868b;
+      font: 400 28px/1 "Inter", sans-serif;
+    }
+    .pl-k {
+      display: inline-block;
+      min-width: 40px;
+      padding: 5px 10px;
+      margin-right: 8px;
+      border-radius: 9px;
+      background: #2c2c2e;
+      color: #f5f5f7;
+      text-align: center;
+      font: 700 28px/1 "Inter", sans-serif;
+    }
+    #pl-claim {
+      position: absolute;
+      left: 0;
+      width: 1920px;
+      top: 380px;
+      text-align: center;
+      z-index: 8;
+    }
+    #pl-claim h2 {
+      font: 900 170px/1.02 "Inter", sans-serif;
+      letter-spacing: -0.05em;
+    }
+    #pl-claim h2 + h2 {
+      color: #2997ff;
+    }
+  </style>
+
+  <div id="root" data-composition-id="palette" data-width="1920" data-height="1080">
+    <div id="pl-bg"></div>
+    <div id="pl-win" data-layout-allow-overflow><img src="assets/ui/notion.png" alt="Unify with Notion open" /></div>
+
+    <div class="pl-key" id="pl-ctrl">Ctrl</div>
+    <div class="pl-key" id="pl-k">K</div>
+
+    <div id="pl-pal">
+      <div class="pl-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <span id="pl-ph">Jump to a service, add one, or run a command</span>
+        <span id="pl-q"><b id="pl-q1">s</b><b id="pl-q2">l</b><i id="pl-caret"></i></span>
+      </div>
+      <div class="pl-lists">
+        <div class="pl-list" id="pl-la">
+          <div class="pl-group">SERVICES</div>
+          <div class="pl-row on"><img src="assets/icons/whatsapp.svg" alt="" /><span>WhatsApp</span><small>Ctrl+1</small></div>
+          <div class="pl-row"><img src="assets/icons/slack.svg" alt="" /><span>Slack</span><small>Ctrl+2</small></div>
+          <div class="pl-row"><img src="assets/icons/discord.png" alt="" /><span>Discord</span><small>Ctrl+3</small></div>
+          <div class="pl-row"><img src="assets/icons/gmail.png" alt="" /><span>Gmail</span><small>Ctrl+4</small></div>
+          <div class="pl-row"><img src="assets/icons/telegram.png" alt="" /><span>Telegram</span><small>Ctrl+5</small></div>
+          <div class="pl-row"><img src="assets/icons/spotify.svg" alt="" /><span>Spotify</span><small>Ctrl+6</small></div>
+        </div>
+        <div class="pl-list" id="pl-lb">
+          <div class="pl-group">SERVICES</div>
+          <div class="pl-row on" id="pl-slack"><img src="assets/icons/slack.svg" alt="" /><span>Slack</span><small>Ctrl+2</small></div>
+          <div class="pl-group">ACTIONS</div>
+          <div class="pl-row"><b class="pl-glyph">Z</b><span>Put Idle Services to Sleep</span><small></small></div>
+          <div class="pl-group">ADD</div>
+          <div class="pl-row"><img src="assets/icons/slack.svg" alt="" /><span>Add Slack</span><small>Work</small></div>
+        </div>
+      </div>
+      <div class="pl-foot">
+        <span><b class="pl-k">↑</b><b class="pl-k">↓</b>move</span>
+        <span><b class="pl-k" id="pl-enter">↵</b>open</span>
+        <span><b class="pl-k">Ctrl</b><b class="pl-k">K</b>toggle</span>
+      </div>
+    </div>
+
+    <div id="pl-claim" class="clip" data-start="3.55" data-duration="1.45"><h2 id="pl-c1">Ctrl K.</h2><h2 id="pl-c2">Jump anywhere.</h2></div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#pl-win", { scale: 1.25 });
+      gsap.set("#pl-pal", { opacity: 0 });
+      gsap.set(["#pl-q1", "#pl-q2", "#pl-lb"], { opacity: 0 });
+
+      // The app dims; two giant keys arrive and get pressed.
+      tl.fromTo("#pl-win", { opacity: 1 }, { opacity: 0.18, duration: 0.3, ease: "power2.out" }, 0);
+      tl.fromTo(["#pl-ctrl", "#pl-k"], { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(1.6)", stagger: 0.06 }, 0);
+      [["#pl-ctrl", 0.32], ["#pl-k", 0.62]].forEach(([k, t]) => {
+        tl.to(k, { y: 16, boxShadow: "0 2px 0 #111113, 0 20px 40px rgba(0,0,0,0.7), inset 0 2px 0 rgba(255,255,255,0.12)", duration: 0.06, ease: "power2.in" }, t);
+      });
+      // ...and turn into the palette.
+      tl.to(["#pl-ctrl", "#pl-k"], { scale: 0.3, opacity: 0, x: (i) => (i ? -150 : 150), duration: 0.28, ease: "power3.in" }, 0.85);
+      tl.fromTo("#pl-pal", { scale: 0.4, opacity: 0, y: 120 }, { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.3)" }, 0.95);
+
+      // Typing "sl" filters the list to the app's real results.
+      tl.fromTo("#pl-caret", { opacity: 1 }, { opacity: 0, duration: 0.01 }, 1.55);
+      tl.to("#pl-caret", { opacity: 1, duration: 0.01 }, 1.78);
+      tl.fromTo("#pl-ph", { opacity: 1 }, { opacity: 0, duration: 0.01 }, 1.8);
+      tl.fromTo("#pl-q1", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.8);
+      tl.fromTo("#pl-q2", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.95);
+      tl.fromTo("#pl-la", { opacity: 1 }, { opacity: 0, duration: 0.1 }, 1.97);
+      tl.fromTo("#pl-lb", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 1.99);
+
+      // Enter.
+      tl.fromTo("#pl-enter", { scale: 1 }, { scale: 1.45, duration: 0.1, ease: "power2.out" }, 3.0);
+      tl.to("#pl-enter", { scale: 1, duration: 0.2, ease: "back.out(3)" }, 3.1);
+      tl.fromTo("#pl-slack", { scale: 1 }, { scale: 1.04, duration: 0.1, yoyo: true, repeat: 1 }, 3.02);
+
+      // The claim lands.
+      tl.to("#pl-pal", { scale: 0.85, opacity: 0, y: -40, duration: 0.25, ease: "power2.in" }, 3.5);
+      tl.fromTo("#pl-c1", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power4.out" }, 3.6);
+      tl.fromTo("#pl-c2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.78);
+
+      window.__timelines["palette"] = tl;
+    })();
+  </script>
+</template>
