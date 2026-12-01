@@ -8,6 +8,30 @@ contextBridge.exposeInMainWorld('__unifyBridge', {
   notificationClicked: () => ipcRenderer.sendToHost('notification-click'),
 });
 
+// Turn off WebAuthn (passkeys / security keys) inside services. In an embedded app,
+// Google and others would otherwise trigger the Windows Security "Insert your security
+// key" dialog for an unverified app. Without it, sites fall back to password sign-in.
+// Runs synchronously in the page's world, before any page script.
+function disableWebAuthn() {
+  try { delete window.PublicKeyCredential; } catch (e) {}
+  try { Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }); } catch (e) {}
+  const creds = navigator.credentials;
+  if (!creds) return;
+  for (const name of ['get', 'create']) {
+    const original = creds[name] && creds[name].bind(creds);
+    if (!original) continue;
+    creds[name] = (options) =>
+      options && options.publicKey
+        ? Promise.reject(new DOMException('WebAuthn is not available in Unify.', 'NotAllowedError'))
+        : original(options);
+  }
+}
+if (typeof contextBridge.executeInMainWorld === 'function') {
+  contextBridge.executeInMainWorld({ func: disableWebAuthn });
+} else {
+  webFrame.executeJavaScript(`(${disableWebAuthn.toString()})();`);
+}
+
 // Wrap the page's Notification constructor (in the page's own world) so every
 // notification it creates reports its click back to us. Behaviour is otherwise unchanged.
 webFrame.executeJavaScript(`(() => {
