@@ -12,5 +12,7 @@ if (/^https?:/i.test(location.href)) {
   try {
     scripts = ipcRenderer.sendSync('adblock:scriptlets', location.href) || [];
   } catch { /* blocker not ready: page loads without scriptlets */ }
-  for (const code of scripts) webFrame.executeJavaScript(code).catch(() => {});
+  // Each scriptlet runs in its own function scope: several declare the same helpers
+  // (class JSONPath, …) at top level and would otherwise collide in the page's global scope.
+  for (const code of scripts) webFrame.executeJavaScript(`(function () {\n${code}\n})();`).catch(() => {});
 }

@@ -12,6 +12,7 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 
 ### Fixed
 - Google sign-in (Gmail and other Google services) no longer stops at "Couldn't sign you in: This browser or app may not be secure". On accounts.google.com only, Unify sends its user agent without the Chrome token and without client-hint headers.
+- YouTube ad blocking: the document-start scriptlets were never delivered (the sync IPC reply was sent empty), and once delivered they collided in the page's global scope and stalled YouTube on its loading skeleton. Each scriptlet now runs in its own scope; ads are removed and the player loads normally.
 
 ## [0.1.2] - 2026-12-01
 

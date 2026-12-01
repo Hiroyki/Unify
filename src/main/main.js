@@ -209,19 +209,22 @@ function cosmeticsFor(e, url, opts) {
 
 // Scriptlets, asked for synchronously by adblock-preload.js at document start so they run
 // before the page's own scripts (YouTube ads are removed this way).
+// Setting e.returnValue sends the reply right away, so it is set exactly once.
 ipcMain.on('adblock:scriptlets', (e, url) => {
-  e.returnValue = [];
-  if (!blocker || !/^https?:/i.test(String(url))) return;
-  try {
-    const { active, scripts } = cosmeticsFor(e, url, {
-      getBaseRules: false, getInjectionRules: true, getRulesFromHostname: true, getRulesFromDOM: false,
-    });
-    if (active !== false) e.returnValue = scripts;
-    // Ad-block log for testing: UNIFY_DEBUG_ADBLOCK=1 npm start
-    if (process.env.UNIFY_DEBUG_ADBLOCK) console.log(`[adblock] ${scripts.length} scriptlets at document start: ${url.slice(0, 80)}`);
-  } catch (err) {
-    console.error('Ad blocker scriptlets failed for', url, err);
+  let result = [];
+  if (blocker && /^https?:/i.test(String(url))) {
+    try {
+      const { active, scripts } = cosmeticsFor(e, url, {
+        getBaseRules: false, getInjectionRules: true, getRulesFromHostname: true, getRulesFromDOM: false,
+      });
+      if (active !== false) result = scripts;
+      // Ad-block log for testing: UNIFY_DEBUG_ADBLOCK=1 npm start
+      if (process.env.UNIFY_DEBUG_ADBLOCK) console.log(`[adblock] ${scripts.length} scriptlets at document start: ${url.slice(0, 80)}`);
+    } catch (err) {
+      console.error('Ad blocker scriptlets failed for', url, err);
+    }
   }
+  e.returnValue = result;
 });
 
 // The filter engine is built once, cached on disk and refreshed every few days.
