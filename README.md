@@ -1,29 +1,37 @@
 <div align="center">
 
-<img src="build/icon.png" width="112" alt="Unify app icon">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/social-preview.png">
+  <img src="docs/banner.svg" width="100%" alt="Unify: every chat app in one calm window">
+</picture>
 
-# Unify
-
-### Every chat app. One calm window.
+<br>
 
 Bring chats, social inboxes, email, work tools, AI assistants, and music together in one desktop app.
 
 [![Release](https://img.shields.io/github/v/release/Hiroyki/Unify?style=for-the-badge&color=5e5ce6&label=release)](https://github.com/Hiroyki/Unify/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Hiroyki/Unify/total?style=for-the-badge&color=2997ff)](https://github.com/Hiroyki/Unify/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d4.svg?style=for-the-badge&logo=windows11&logoColor=white)](#download)
+[![License: MIT](https://img.shields.io/badge/license-MIT-34c759.svg?style=for-the-badge)](LICENSE)
 [![Electron](https://img.shields.io/badge/Electron-45-47848f.svg?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
-[![License](https://img.shields.io/badge/license-proprietary-lightgrey.svg?style=for-the-badge)](#license)
+
+[![Windows](https://img.shields.io/badge/Windows-available-0078d4?style=flat-square&logo=windows11&logoColor=white)](#download)
+[![macOS](https://img.shields.io/badge/macOS-coming_soon-555?style=flat-square&logo=apple&logoColor=white)](#download)
+[![Linux](https://img.shields.io/badge/Linux-coming_soon-555?style=flat-square&logo=linux&logoColor=white)](#download)
 [![Stars](https://img.shields.io/github/stars/Hiroyki/Unify?style=flat-square&color=ffc94a&labelColor=1a1922)](https://github.com/Hiroyki/Unify/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Hiroyki/Unify?style=flat-square&color=ff7a6b&labelColor=1a1922)](https://github.com/Hiroyki/Unify/commits/main)
-[![Issues](https://img.shields.io/github/issues/Hiroyki/Unify?style=flat-square&color=b69cff&labelColor=1a1922)](https://github.com/Hiroyki/Unify/issues)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-b69cff?style=flat-square&labelColor=1a1922)](CONTRIBUTING.md)
 
 <a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Download_for_Windows-0078d4?style=for-the-badge&logo=windows11&logoColor=white" height="42" alt="Download Unify for Windows"></a>
 
-<sub>Windows x64 · installer wizard · choose your install folder</sub>
+<sub>Windows 10/11 x64 · free and open source · macOS and Linux coming soon</sub>
 
 <br><br>
 
-<img src="video/assets/ui/welcome.png" width="900" alt="Unify welcome screen with quick-start services">
+<a href="https://github.com/Hiroyki/Unify/releases/latest"><img src="docs/demo.gif" width="900" alt="Unify demo: one sidebar for every chat app, switching services and jumping with Ctrl+K"></a>
+
+**One sidebar. Separate accounts. Zero tab chaos.**
+
+<sub>If Unify saves you a few tabs, a ⭐ helps other people find it.</sub>
 
 | 💬 **Chats** | 📬 **Inbox** | 🧠 **AI** | 🎵 **Music** | 💤 **Less memory** |
 | :---: | :---: | :---: | :---: | :---: |
@@ -36,12 +44,14 @@ Bring chats, social inboxes, email, work tools, AI assistants, and music togethe
 - [What is Unify?](#what-is-unify)
 - [Download](#download)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Services](#services)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Build from source](#build-from-source)
 - [Project structure](#project-structure)
 - [Privacy and security](#privacy-and-security)
 - [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -53,11 +63,17 @@ Unify does not provide the services themselves. You sign in to each provider, an
 
 ## Download
 
-**Windows 10 or later, x64:** [Download Unify Setup](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe) or browse [all releases](https://github.com/Hiroyki/Unify/releases).
+| Platform | Status | Download |
+| --- | --- | --- |
+| 🪟 **Windows 10/11** (x64) | ✅ Available | [**Unify-Setup-0.1.0.exe**](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe) |
+| 🍎 **macOS** (Intel and Apple silicon) | 🚧 Coming soon | Not available |
+| 🐧 **Linux** (AppImage and .deb) | 🚧 Coming soon | Not available |
 
-The Windows installer has a guided setup, lets you choose an installation folder, and offers Start Menu and Desktop shortcuts.
+The Windows installer has a guided setup, lets you choose an installation folder, and offers Start Menu and Desktop shortcuts. Browse [all releases](https://github.com/Hiroyki/Unify/releases) for older versions.
 
-macOS and Linux packaging targets are configured in the project, but release builds for those platforms are not available yet.
+> **Want macOS or Linux sooner?** [Watch the repo](https://github.com/Hiroyki/Unify/subscription) for release notifications, or help test the builds (see [Contributing](CONTRIBUTING.md)).
+
+> **Windows SmartScreen:** the installer is not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info → Run anyway** to continue.
 
 ## Features
 
@@ -73,6 +89,19 @@ macOS and Linux packaging targets are configured in the project, but release bui
 - **Multiple accounts.** Add the same website more than once to use separate sessions.
 
 Notification counts and website behavior depend on each service. Some sites may restrict embedded browsers or change their web interface at any time.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="video/assets/ui/welcome.png" alt="Unify welcome screen in dark mode"><p align="center"><sub>Welcome screen, dark</sub></p></td>
+    <td width="50%"><img src="video/assets/ui/welcome-light.png" alt="Unify welcome screen in light mode"><p align="center"><sub>Welcome screen, light</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="video/assets/ui/palette.png" alt="Command palette opened with Ctrl+K"><p align="center"><sub>Command palette (<code>Ctrl+K</code>)</sub></p></td>
+    <td width="50%"><img src="video/assets/ui/add.png" alt="Add a service dialog with presets"><p align="center"><sub>Add any service or custom URL</sub></p></td>
+  </tr>
+</table>
 
 ## Services
 
@@ -112,7 +141,7 @@ On macOS, Electron uses the `Command` key for `CmdOrCtrl` shortcuts. Native macO
 
 ### Requirements
 
-- Node.js and npm
+- Node.js 20 or later, and npm
 - Windows, macOS, or Linux for development
 
 ### Run the app
@@ -132,7 +161,20 @@ npm run dist
 
 The installer is written to `dist/`. The `dist` script creates the app icon and builds the Windows x64 NSIS installer.
 
-The `package.json` also defines macOS DMG and Linux AppImage/DEB targets for x64 and arm64. Build those packages on their supported host platforms; they have not yet been published as releases.
+macOS and Linux packages are coming soon. You can already try building them on their own host systems:
+
+```bash
+npm run dist:mac     # macOS DMG (x64 and arm64), on a Mac
+npm run dist:linux   # AppImage and .deb (x64 and arm64), on Linux
+```
+
+These builds are not officially tested yet. If you try one, please [report what works and what breaks](https://github.com/Hiroyki/Unify/issues/new/choose).
+
+### Check your changes
+
+```bash
+npm run check
+```
 
 ## Project structure
 
@@ -155,24 +197,58 @@ The `package.json` also defines macOS DMG and Linux AppImage/DEB targets for x64
 
 ## Known limitations
 
-- Unify is currently distributed as a Windows x64 application. macOS and Linux targets are configured but not yet published.
+- Unify is currently released for Windows x64 only. macOS and Linux builds are coming soon.
 - Some services may block embedded browsers, require additional sign-in steps, or behave differently from their standalone apps.
 - Unread badges rely on information exposed by the service page and may not work for every site.
 - Unify is an early release. Report reproducible problems through [GitHub Issues](https://github.com/Hiroyki/Unify/issues).
 
+## Roadmap
+
+- [x] Windows installer
+- [x] Command palette, hibernation, Do Not Disturb, multiple accounts
+- [ ] 🍎 macOS build (Intel and Apple silicon), **coming soon**
+- [ ] 🐧 Linux build (AppImage and .deb), **coming soon**
+- [ ] Automatic updates
+- [ ] Code-signed Windows installer
+- [ ] Drag-and-drop service reordering and folders
+- [ ] More service presets: [request one](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml)
+
+Have an idea? [Open a feature request](https://github.com/Hiroyki/Unify/issues/new?template=feature_request.yml).
+
 ## Contributing
 
-Bug reports and suggestions are welcome. Please open an [issue](https://github.com/Hiroyki/Unify/issues) with the affected service, steps to reproduce, and relevant screenshots or logs. Do not include passwords, session cookies, or other private account data.
+Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) to get started, and use the issue forms to [report a bug](https://github.com/Hiroyki/Unify/issues/new?template=bug_report.yml), [request a service](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml), or [suggest a feature](https://github.com/Hiroyki/Unify/issues/new?template=feature_request.yml). Do not include passwords, session cookies, or other private account data.
+
+Found a security problem? Please report it privately; see [SECURITY.md](SECURITY.md).
+
+## Project activity
+
+<div align="center">
+
+[![Unify activity graph](https://github-readme-activity-graph.vercel.app/graph?username=Hiroyki&repo=Unify&bg_color=080b16&color=aeb8d7&line=6d74ff&point=ff5575&area=true&hide_border=true&custom_title=Unify%20development%20activity)](https://github.com/Hiroyki/Unify/graphs/contributors)
+
+<a href="https://star-history.com/#Hiroyki/Unify&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Hiroyki/Unify&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=Hiroyki/Unify&type=Date" width="600" alt="Unify star history chart">
+  </picture>
+</a>
+
+</div>
 
 ## License
 
-No license file is currently included. Until one is added, all rights are reserved and reuse is not granted by this repository.
+Unify is released under the [MIT License](LICENSE).
+
+The intro video in `video/` uses third-party music, sound effects, and fonts under their own licenses; see [video/CREDITS.md](video/CREDITS.md). Service names and logos belong to their owners.
 
 ---
 
 <div align="center">
 
-**Unify** · [Download](https://github.com/Hiroyki/Unify/releases) · [Report an issue](https://github.com/Hiroyki/Unify/issues)
+**Unify** · [Download](https://github.com/Hiroyki/Unify/releases) · [Report an issue](https://github.com/Hiroyki/Unify/issues) · [Contribute](CONTRIBUTING.md)
+
+Made with 💙 by [Hiroyki](https://github.com/Hiroyki)
 
 <sub>Unify is not affiliated with WhatsApp, Google, Microsoft, Meta, Discord, Slack, or any other service listed above.</sub>
 

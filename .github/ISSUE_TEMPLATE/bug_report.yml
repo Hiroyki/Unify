@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in Unify is broken or behaves unexpectedly.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. **Never paste passwords, session cookies, or private messages.**
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add WhatsApp
+        2. Switch to another service with Ctrl+2
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: service
+    attributes:
+      label: Affected service
+      description: Which service is affected, if any? (e.g. WhatsApp, Slack, a custom URL)
+  - type: input
+    id: version
+    attributes:
+      label: Unify version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (built from source)
+        - Linux (built from source)
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or logs
+      description: Drag images here. Blur any personal information first.

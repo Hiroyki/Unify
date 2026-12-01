@@ -1,0 +1,32 @@
+name: Service request
+description: Ask for a new service preset in the Add service list.
+title: "[Service]: "
+labels: ["service request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Service name
+      placeholder: Signal, Mattermost, Zalo, LINE ...
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Web app URL
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Chat, Social, Email, Work, AI, Music, Other]
+    validations:
+      required: true
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: Checks
+      options:
+        - label: I tried adding it as a custom service in Unify and it loads.

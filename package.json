@@ -2,13 +2,42 @@
   "name": "unify",
   "productName": "Unify",
   "version": "0.1.0",
-  "description": "All your chat apps in one window (Ferdium-like)",
+  "description": "Every chat app. One calm window. WhatsApp, Telegram, Discord, Slack, Gmail, ChatGPT, Spotify and more in one desktop app.",
+  "author": "Hiroyki",
+  "license": "MIT",
+  "homepage": "https://github.com/Hiroyki/Unify#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hiroyki/Unify.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Hiroyki/Unify/issues"
+  },
+  "keywords": [
+    "electron",
+    "desktop-app",
+    "messenger",
+    "chat",
+    "whatsapp",
+    "telegram",
+    "discord",
+    "slack",
+    "all-in-one",
+    "productivity",
+    "ferdium-alternative",
+    "franz-alternative",
+    "rambox-alternative",
+    "unified-inbox"
+  ],
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
+    "check": "node scripts/check.js",
     "icon": "electron scripts/make-icon.js",
-    "dist": "npm run icon && electron-builder --win nsis"
+    "dist": "npm run icon && electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "devDependencies": {
     "electron": "^45.5.0",
@@ -17,7 +46,7 @@
   "build": {
     "appId": "com.unify.app",
     "productName": "Unify",
-    "copyright": "Unify",
+    "copyright": "Copyright © 2026 Hiroyki",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -33,7 +62,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.png"
@@ -42,7 +73,10 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "category": "public.app-category.productivity"
@@ -51,11 +85,17 @@
       "target": [
         {
           "target": "AppImage",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         },
         {
           "target": "deb",
-          "arch": ["x64", "arm64"]
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "category": "Office",
