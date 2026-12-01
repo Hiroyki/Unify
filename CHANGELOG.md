@@ -14,7 +14,7 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - Google sign-in (Gmail and other Google services) no longer stops at "Couldn't sign you in: This browser or app may not be secure". On accounts.google.com only, Unify sends its user agent without the Chrome token and without client-hint headers.
 - YouTube ad blocking: the document-start scriptlets were never delivered (the sync IPC reply was sent empty), and once delivered they collided in the page's global scope and stalled YouTube on its loading skeleton. Each scriptlet now runs in its own scope; ads are removed and the player loads normally.
 
-## [0.1.2] - 2026-12-01
+## 0.1.2 - 2026-12-01
 
 ### Added
 - **macOS release** for Apple silicon and Intel (DMG and zip, macOS 12+): traffic-light title bar, ⌘ shortcuts (service cycling stays on Ctrl+Tab), Mac app menu and Window menu, unread badge and bounce in the Dock, Dock menu, closing the window keeps Unify running in the Dock, Open at Login, and macOS microphone/camera prompts for calls. Ad-hoc signed, not notarized yet.
@@ -30,7 +30,7 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 ### Changed
 - App sources moved into `src/main`, `src/renderer` and `src/extensions`.
 
-## [0.1.1] - 2026-12-01
+## 0.1.1 - 2026-12-01
 
 ### Fixed
 - Disabled embedded WebAuthn requests so Google and other services fall back to password sign-in instead of opening an unexpected Windows Security hardware-key prompt.
@@ -39,7 +39,7 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - MIT license, contribution guide, issue templates, and CI checks.
 - `npm run check`, `npm run dist:mac`, and `npm run dist:linux` scripts.
 
-## [0.1.0] - 2026-12-01
+## 0.1.0 - 2026-12-01
 
 First public release, for Windows 10 and 11 (x64).
 
@@ -52,7 +52,4 @@ First public release, for Windows 10 and 11 (x64).
 - Windows installer with a choice of install folder.
 
 [Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.3...HEAD
-[0.1.3]: https://github.com/Hiroyki/Unify/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/Hiroyki/Unify/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/Hiroyki/Unify/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.0
+[0.1.3]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.3
