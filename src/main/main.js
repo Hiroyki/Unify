@@ -31,6 +31,7 @@ app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess
 // Present a plain Chrome user agent instead.
 const UA = app.userAgentFallback.replace(/\s(Electron|unify)\/\S+/gi, '');
 app.userAgentFallback = UA;
+const GOOGLE_LOGIN_UA = UA.replace(/\sChrome\/\S+/, '');
 const isMac = process.platform === 'darwin';
 if (process.platform === 'win32') app.setAppUserModelId('com.unify.app');
 
@@ -140,6 +141,15 @@ function setupSession(id) {
   readySessions.add(id);
   const ses = session.fromPartition(`persist:svc-${id}`);
   ses.setUserAgent(UA);
+  // Google sign-in rejects embedded Chromium ("This browser or app may not be secure").
+  // On accounts.google.com only, send the user agent without its Chrome/ token and
+  // without the client-hint headers; that page then lets the sign-in continue.
+  ses.webRequest.onBeforeSendHeaders({ urls: ['https://accounts.google.com/*'] }, (d, cb) => {
+    const h = d.requestHeaders;
+    for (const k of Object.keys(h)) if (/^sec-ch-ua/i.test(k)) delete h[k];
+    h['User-Agent'] = GOOGLE_LOGIN_UA;
+    cb({ requestHeaders: h });
+  });
   // Grant permission requests (mic/camera for calls, notifications, etc.).
   // macOS also needs the user's OK for Unify itself to use the mic / camera (asked once).
   ses.setPermissionRequestHandler((_wc, perm, cb, details) => {

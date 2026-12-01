@@ -8,6 +8,11 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - Notarized macOS build.
 - Linux builds (AppImage and .deb).
 
+## [0.1.3] - 2026-12-01
+
+### Fixed
+- Google sign-in (Gmail and other Google services) no longer stops at "Couldn't sign you in: This browser or app may not be secure". On accounts.google.com only, Unify sends its user agent without the Chrome token and without client-hint headers.
+
 ## [0.1.2] - 2026-12-01
 
 ### Added
@@ -45,7 +50,8 @@ First public release, for Windows 10 and 11 (x64).
 - Light and dark themes, system tray, and launch at login.
 - Windows installer with a choice of install folder.
 
-[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Hiroyki/Unify/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Hiroyki/Unify/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Hiroyki/Unify/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.0
