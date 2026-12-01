@@ -1,148 +1,158 @@
 <div align="center">
 
-<img src="docs/social-preview.png" width="100%" alt="Unify: every chat app in one calm window">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/social-preview.png">
+  <img src="docs/hero.gif" width="100%" alt="Unify product tour: switch between the welcome screen, Slack, ChatGPT, and the command palette in one desktop window">
+</picture>
 
 <br>
 
-Bring chats, social inboxes, email, work tools, AI assistants, and music together in one desktop app.
+[![Latest release](https://img.shields.io/github/v/release/Hiroyki/Unify?style=for-the-badge&label=LATEST&color=1769e0&labelColor=0b0f14)](https://github.com/Hiroyki/Unify/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Hiroyki/Unify/total?style=for-the-badge&label=DOWNLOADS&color=f0692a&labelColor=0b0f14)](https://github.com/Hiroyki/Unify/releases)
+[![License](https://img.shields.io/badge/LICENSE-MIT-44d17a?style=for-the-badge&labelColor=0b0f14)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Hiroyki/Unify?style=for-the-badge&label=STARS&color=f4c95d&labelColor=0b0f14)](https://github.com/Hiroyki/Unify/stargazers)
 
-[![Release](https://img.shields.io/github/v/release/Hiroyki/Unify?style=for-the-badge&color=5e5ce6&label=release)](https://github.com/Hiroyki/Unify/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Hiroyki/Unify/total?style=for-the-badge&color=2997ff)](https://github.com/Hiroyki/Unify/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-34c759.svg?style=for-the-badge)](LICENSE)
-[![Electron](https://img.shields.io/badge/Electron-45-47848f.svg?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+### Your chats, inboxes, work tools, AI assistants, and music—without the tab hunt.
 
-[![Windows](https://img.shields.io/badge/Windows-available-0078d4?style=flat-square&logo=windows11&logoColor=white)](#download)
-[![macOS](https://img.shields.io/badge/macOS-coming_soon-555?style=flat-square&logo=apple&logoColor=white)](#download)
-[![Linux](https://img.shields.io/badge/Linux-coming_soon-555?style=flat-square&logo=linux&logoColor=white)](#download)
-[![CI](https://img.shields.io/github/actions/workflow/status/Hiroyki/Unify/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Hiroyki/Unify/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/Hiroyki/Unify?style=flat-square&color=ffc94a&labelColor=1a1922)](https://github.com/Hiroyki/Unify/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/Hiroyki/Unify?style=flat-square&color=ff7a6b&labelColor=1a1922)](https://github.com/Hiroyki/Unify/commits/main)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-b69cff?style=flat-square&labelColor=1a1922)](CONTRIBUTING.md)
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Download_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Download Unify for Windows"></a>
+&nbsp;
+<a href="#build-from-source"><img src="https://img.shields.io/badge/Build_from_source-171b22?style=for-the-badge&logo=github&logoColor=white" height="46" alt="Build Unify from source"></a>
 
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Download_for_Windows-0078d4?style=for-the-badge&logo=windows11&logoColor=white" height="42" alt="Download Unify for Windows"></a>
+**Windows 10/11 x64** · Free and open source · macOS and Linux packaging ready
 
-<sub>Windows 10/11 x64 · free and open source · macOS and Linux coming soon</sub>
-
-<br><br>
-
-<a href="https://github.com/Hiroyki/Unify/releases/latest"><img src="docs/demo.gif" width="900" alt="Unify demo: one sidebar for every chat app, switching services and jumping with Ctrl+K"></a>
-
-**One sidebar. Separate accounts. Zero tab chaos.**
-
-<sub>If Unify saves you a few tabs, a ⭐ helps other people find it.</sub>
-
-| 💬 **Chats** | 📬 **Inbox** | 🧠 **AI** | 🎵 **Music** | 💤 **Less memory** |
-| :---: | :---: | :---: | :---: | :---: |
-| Switch between services | Keep work in one place | Your assistants nearby | Music without tab-hopping | Idle services sleep |
+[See it in action](#see-it-in-action) · [Explore features](#built-for-less-tab-chaos) · [Browse services](#28-presets-one-sidebar) · [Read the docs](#build-from-source)
 
 </div>
 
-## Table of contents
+---
 
-- [What is Unify?](#what-is-unify)
-- [Download](#download)
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Services](#services)
-- [Keyboard shortcuts](#keyboard-shortcuts)
-- [Build from source](#build-from-source)
-- [Project structure](#project-structure)
-- [Privacy and security](#privacy-and-security)
-- [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+## Why Unify?
 
-## What is Unify?
-
-Unify is a desktop shell for the web services you already use. Instead of keeping separate tabs open, add your services to one app and switch between them from a single sidebar.
-
-Unify does not provide the services themselves. You sign in to each provider, and their websites run inside isolated persistent sessions in the app.
-
-## Download
-
-| Platform | Status | Download |
-| --- | --- | --- |
-| 🪟 **Windows 10/11** (x64) | ✅ Available | [**Unify-Setup-0.1.0.exe**](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe) |
-| 🍎 **macOS** (Intel and Apple silicon) | 🚧 Coming soon | Not available |
-| 🐧 **Linux** (AppImage and .deb) | 🚧 Coming soon | Not available |
-
-The Windows installer has a guided setup, lets you choose an installation folder, and offers Start Menu and Desktop shortcuts. Browse [all releases](https://github.com/Hiroyki/Unify/releases) for older versions.
-
-> **Want macOS or Linux sooner?** [Watch the repo](https://github.com/Hiroyki/Unify/subscription) for release notifications, or help test the builds (see [Contributing](CONTRIBUTING.md)).
-
-> **Windows SmartScreen:** the installer is not code-signed yet, so Windows may show "Windows protected your PC". Choose **More info → Run anyway** to continue.
-
-## Features
-
-- **One sidebar for many services.** Add preset services or enter a custom website URL.
-- **Quick switching.** Jump to a service with a keyboard shortcut, or move through the list with `Ctrl+Tab`.
-- **Separate sign-ins.** Each service uses its own persistent browser session, so accounts and cookies remain separate.
-- **Unread indicators.** Show supported unread counts or notification dots beside services.
-- **Do Not Disturb.** Mute service notifications and audio with one toggle.
-- **Automatic hibernation.** Inactive services can be unloaded after a configurable idle period. Services can be kept awake when needed.
-- **Light and dark themes.** Choose the appearance that suits your workspace.
-- **Command palette.** Search for app actions and services with `Ctrl+K`.
-- **Tray and startup options.** Keep Unify available in the system tray and configure launch-at-login behavior from the app menu.
-- **Multiple accounts.** Add the same website more than once to use separate sessions.
-
-Notification counts and website behavior depend on each service. Some sites may restrict embedded browsers or change their web interface at any time.
-
-## Screenshots
+Your day should not be a row of 30 tabs. Unify gives the web apps you already use a focused desktop home: one sidebar, one set of shortcuts, and separate sessions for every account.
 
 <table>
   <tr>
-    <td width="50%"><img src="video/assets/ui/welcome.png" alt="Unify welcome screen in dark mode"><p align="center"><sub>Welcome screen, dark</sub></p></td>
-    <td width="50%"><img src="video/assets/ui/welcome-light.png" alt="Unify welcome screen in light mode"><p align="center"><sub>Welcome screen, light</sub></p></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="video/assets/ui/palette.png" alt="Command palette opened with Ctrl+K"><p align="center"><sub>Command palette (<code>Ctrl+K</code>)</sub></p></td>
-    <td width="50%"><img src="video/assets/ui/add.png" alt="Add a service dialog with presets"><p align="center"><sub>Add any service or custom URL</sub></p></td>
+    <td width="25%" align="center"><h3>28</h3><b>built-in presets</b><br><sub>Plus any custom URL</sub></td>
+    <td width="25%" align="center"><h3>1</h3><b>calm sidebar</b><br><sub>Chats, work, AI, music</sub></td>
+    <td width="25%" align="center"><h3>0</h3><b>shared sessions</b><br><sub>Accounts stay separate</sub></td>
+    <td width="25%" align="center"><h3>⌘ K</h3><b>to go anywhere</b><br><sub>Fast command palette</sub></td>
   </tr>
 </table>
 
-## Services
+## See it in action
 
-Unify includes presets across chat, social, email, work, AI, and music:
+<div align="center">
+  <a href="https://github.com/Hiroyki/Unify/releases/latest"><img src="docs/demo.gif" width="920" alt="Animated Unify demo showing service switching and command palette navigation"></a>
+  <br>
+  <sub>Jump from Spotify to ChatGPT, Slack, and Notion—then find anything with <kbd>Ctrl</kbd> + <kbd>K</kbd>.</sub>
+</div>
 
-| Category | Presets |
-| --- | --- |
-| Chat | WhatsApp, Telegram, Discord, Messenger, Google Messages |
-| Social | Instagram, Facebook, Threads, X, LinkedIn, TikTok |
-| Email | Gmail, Outlook, Yahoo Mail, Proton Mail |
-| Work | Slack, Teams, Google Chat, Google Meet, Google Calendar, Notion, Trello, GitHub |
-| AI | Claude, ChatGPT, Gemini |
-| Music | Spotify, YouTube Music |
+## Built for less tab chaos
 
-You can also add a custom service by providing its name and URL.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="video/assets/ui/welcome.png" alt="Unify dark welcome screen with quick-start services and feature cards">
+      <h3>Everything starts here</h3>
+      <p>Launch chats, email, work tools, AI, and music from one compact sidebar. Add a preset or bring any website with a custom URL.</p>
+    </td>
+    <td width="50%">
+      <img src="video/assets/ui/palette.png" alt="Unify command palette open over the desktop workspace">
+      <h3>Move at keyboard speed</h3>
+      <p>Open the command palette with <kbd>Ctrl</kbd> + <kbd>K</kbd>, jump directly to services, or cycle through them without leaving the keyboard.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="video/assets/ui/add.png" alt="Unify add-service screen showing service presets">
+      <h3>Make the workspace yours</h3>
+      <p>Choose from 28 presets, add custom URLs, and run personal and work accounts side by side in separate persistent sessions.</p>
+    </td>
+    <td width="50%">
+      <img src="video/assets/ui/welcome-light.png" alt="Unify welcome screen in light mode">
+      <h3>Calm in light or dark</h3>
+      <p>Match your workspace, silence distractions with Do Not Disturb, and let idle services sleep when you are not using them.</p>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%"><h3>⚡ Instant switching</h3><p>Use <kbd>Ctrl</kbd> + <kbd>1–9</kbd> or <kbd>Ctrl</kbd> + <kbd>Tab</kbd> to move between services.</p></td>
+    <td width="33%"><h3>💤 Automatic hibernation</h3><p>Unload inactive services after a configurable idle period to reduce memory use.</p></td>
+    <td width="33%"><h3>🔐 Separate accounts</h3><p>Each service gets its own persistent browser session, cookies, and sign-in state.</p></td>
+  </tr>
+  <tr>
+    <td width="33%"><h3>🔕 Do Not Disturb</h3><p>Mute service notifications and audio with one workspace-wide toggle.</p></td>
+    <td width="33%"><h3>🔴 Unread at a glance</h3><p>See supported unread counts and notification dots directly in the sidebar.</p></td>
+    <td width="33%"><h3>🧩 Any web service</h3><p>Start with a preset or add a name and URL for the tool only your team uses.</p></td>
+  </tr>
+</table>
+
+## 28 presets. One sidebar.
+
+<div align="center">
+
+| 💬 Chat | 🌐 Social | ✉️ Email | 💼 Work | 🧠 AI | 🎵 Music |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| WhatsApp | Instagram | Gmail | Slack | ChatGPT | Spotify |
+| Telegram | Facebook | Outlook | Teams | Claude | YouTube Music |
+| Discord | Threads | Yahoo Mail | Notion | Gemini | |
+| Messenger | X | Proton Mail | Trello | | |
+| Google Messages | LinkedIn | | GitHub | | |
+| | TikTok | | Google Chat | | |
+| | | | Meet · Calendar | | |
+
+**Missing something?** Add any website as a custom service or [request a preset](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml).
+
+</div>
+
+## Download
+
+| Platform | Availability | Package |
+| --- | --- | --- |
+| 🪟 **Windows 10/11** | **Available now** | [Download `Unify-Setup-0.1.0.exe`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe) |
+| 🍎 **macOS** | Packaging configured; release coming soon | DMG for Intel and Apple silicon |
+| 🐧 **Linux** | Packaging configured; release coming soon | AppImage and `.deb` for x64 and arm64 |
+
+The Windows setup wizard lets you choose an installation folder and create Desktop and Start Menu shortcuts. Older builds and release notes are on the [Releases page](https://github.com/Hiroyki/Unify/releases).
+
+> [!IMPORTANT]
+> **Windows SmartScreen may appear.** The early release is not code-signed yet. Choose **More info → Run anyway** only after confirming that the installer came from this repository's Releases page.
 
 ## Keyboard shortcuts
 
+<details open>
+<summary><b>Everyday navigation</b></summary>
+<br>
+
+| Shortcut | Action | Shortcut | Action |
+| --- | --- | --- | --- |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | Open command palette | <kbd>Ctrl</kbd> + <kbd>N</kbd> | Add a service |
+| <kbd>Ctrl</kbd> + <kbd>1–9</kbd> | Open a sidebar service | <kbd>Ctrl</kbd> + <kbd>Tab</kbd> | Next service |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Previous service | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> | Toggle Do Not Disturb |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Toggle theme | <kbd>Ctrl</kbd> + <kbd>R</kbd> | Reload active service |
+
+</details>
+
+<details>
+<summary><b>Workspace and window controls</b></summary>
+<br>
+
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+K` | Open the command palette |
-| `Ctrl+N` | Add a service |
-| `Ctrl+1` to `Ctrl+9` | Open a service in the sidebar |
-| `Ctrl+Tab` | Next service |
-| `Ctrl+Shift+Tab` | Previous service |
-| `Ctrl+Shift+M` | Toggle Do Not Disturb |
-| `Ctrl+Shift+L` | Toggle light or dark theme |
-| `Ctrl+R` | Reload the active service |
-| `Ctrl+Shift+R` | Reload Unify |
-| `Ctrl+Shift+U` | View memory usage |
-| `Ctrl+Plus` / `Ctrl+Minus` / `Ctrl+0` | Zoom in / out / reset |
-| `Ctrl+Q` | Quit Unify |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Reload Unify |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> | View memory usage |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd> | Zoom in / out / reset |
+| <kbd>Ctrl</kbd> + <kbd>Q</kbd> | Quit Unify |
 
-On macOS, Electron uses the `Command` key for `CmdOrCtrl` shortcuts. Native macOS builds are not currently released.
+</details>
+
+On macOS, Electron maps `CmdOrCtrl` shortcuts to the Command key. Native macOS builds are not released yet.
 
 ## Build from source
 
-### Requirements
-
-- Node.js 20 or later, and npm
-- Windows, macOS, or Linux for development
-
-### Run the app
+**Requirements:** Node.js 20 or later, npm, and Git.
 
 ```bash
 git clone https://github.com/Hiroyki/Unify.git
@@ -151,84 +161,78 @@ npm install
 npm start
 ```
 
-### Package the Windows installer
+### Package the app
 
 ```bash
-npm run dist
+npm run dist          # Windows x64 NSIS installer
+npm run dist:mac      # macOS DMG: x64 + arm64 (run on macOS)
+npm run dist:linux    # AppImage + deb: x64 + arm64 (run on Linux)
+npm run check         # Validate application source files
 ```
 
-The installer is written to `dist/`. The `dist` script creates the app icon and builds the Windows x64 NSIS installer.
-
-macOS and Linux packages are coming soon. You can already try building them on their own host systems:
-
-```bash
-npm run dist:mac     # macOS DMG (x64 and arm64), on a Mac
-npm run dist:linux   # AppImage and .deb (x64 and arm64), on Linux
-```
-
-These builds are not officially tested yet. If you try one, please [report what works and what breaks](https://github.com/Hiroyki/Unify/issues/new/choose).
-
-### Check your changes
-
-```bash
-npm run check
-```
-
-## Project structure
+<details>
+<summary><b>Project map</b></summary>
+<br>
 
 | Path | Purpose |
 | --- | --- |
-| `main.js` | Electron main process, windows, menus, sessions, and tray |
-| `renderer.js` | Service sidebar, webviews, command palette, and app interactions |
+| `main.js` | Electron lifecycle, windows, menus, sessions, and tray |
+| `renderer.js` | Services, sidebar, webviews, command palette, and interactions |
 | `index.html` | Main application window |
-| `styles.css`, `tiles.css`, `palette.css` | Application styling |
-| `preload.js`, `webview-preload.js` | Restricted bridges between app and web content |
-| `logo.js`, `build/` | Shared app logo and Windows icon assets |
-| `video/` | Source assets and compositions for the product video |
+| `styles.css`, `tiles.css`, `palette.css` | Interface styling |
+| `preload.js`, `webview-preload.js` | Restricted bridges between the app and web content |
+| `logo.js`, `build/` | Shared logo source and Windows icon assets |
+| `video/` | Product-demo source, UI captures, and licensed media credits |
+
+</details>
 
 ## Privacy and security
 
-- Service cookies and local storage are kept in separate persistent sessions on your device.
-- Unify removes Electron identifiers from the user agent it presents to embedded websites.
-- Web content runs without Node.js integration. The main app blocks navigation away from its own interface, and external windows are handled separately.
-- Website sign-in and data handling remain subject to each provider's own policies.
+Unify is a desktop shell for third-party web services; it does not replace or proxy those services.
 
-## Known limitations
+- Cookies and local storage stay on your device in separate persistent sessions.
+- Web content runs without Node.js integration.
+- Unify removes Electron identifiers from the user agent shown to embedded websites.
+- Website sign-in and data handling remain governed by each provider's policies.
+- Some providers may block embedded browsers or change behavior without notice.
 
-- Unify is currently released for Windows x64 only. macOS and Linux builds are coming soon.
-- Some services may block embedded browsers, require additional sign-in steps, or behave differently from their standalone apps.
-- Unread badges rely on information exposed by the service page and may not work for every site.
-- Unify is an early release. Report reproducible problems through [GitHub Issues](https://github.com/Hiroyki/Unify/issues).
+Please report security issues privately by following [SECURITY.md](SECURITY.md). Never post passwords, session cookies, tokens, or private messages in an issue.
 
 ## Roadmap
 
-- [x] Windows installer
-- [x] Command palette, hibernation, Do Not Disturb, multiple accounts
-- [ ] 🍎 macOS build (Intel and Apple silicon), **coming soon**
-- [ ] 🐧 Linux build (AppImage and .deb), **coming soon**
+- [x] Windows setup wizard
+- [x] 28 presets and custom URLs
+- [x] Command palette, hibernation, Do Not Disturb, and multiple accounts
+- [ ] macOS release for Intel and Apple silicon
+- [ ] Linux AppImage and `.deb` releases
 - [ ] Automatic updates
 - [ ] Code-signed Windows installer
-- [ ] Drag-and-drop service reordering and folders
-- [ ] More service presets: [request one](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml)
+- [ ] Drag-and-drop service organization and folders
 
-Have an idea? [Open a feature request](https://github.com/Hiroyki/Unify/issues/new?template=feature_request.yml).
+Track bugs, ideas, and service requests in [GitHub Issues](https://github.com/Hiroyki/Unify/issues).
 
 ## Contributing
 
-Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) to get started, and use the issue forms to [report a bug](https://github.com/Hiroyki/Unify/issues/new?template=bug_report.yml), [request a service](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml), or [suggest a feature](https://github.com/Hiroyki/Unify/issues/new?template=feature_request.yml). Do not include passwords, session cookies, or other private account data.
+Bug reports, service requests, documentation fixes, and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), keep changes focused, and run `npm run check` before submitting.
 
-Found a security problem? Please report it privately; see [SECURITY.md](SECURITY.md).
+<div align="center">
+
+[![Report a bug](https://img.shields.io/badge/Report_a_bug-171b22?style=for-the-badge&logo=github)](https://github.com/Hiroyki/Unify/issues/new?template=bug_report.yml)
+[![Request a service](https://img.shields.io/badge/Request_a_service-1769e0?style=for-the-badge&logo=dependabot&logoColor=white)](https://github.com/Hiroyki/Unify/issues/new?template=service_request.yml)
+[![Suggest a feature](https://img.shields.io/badge/Suggest_a_feature-f0692a?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/Hiroyki/Unify/issues/new?template=feature_request.yml)
+
+</div>
 
 ## Project activity
 
 <div align="center">
 
-[![Unify activity graph](https://github-readme-activity-graph.vercel.app/graph?username=Hiroyki&repo=Unify&bg_color=080b16&color=aeb8d7&line=6d74ff&point=ff5575&area=true&hide_border=true&custom_title=Unify%20development%20activity)](https://github.com/Hiroyki/Unify/graphs/contributors)
+[![Unify development activity](https://github-readme-activity-graph.vercel.app/graph?username=Hiroyki&repo=Unify&bg_color=080a0d&color=9da6b3&line=3c8cff&point=f0692a&area=true&hide_border=true&custom_title=Unify%20development%20activity)](https://github.com/Hiroyki/Unify/graphs/contributors)
 
 <a href="https://star-history.com/#Hiroyki/Unify&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Hiroyki/Unify&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Hiroyki/Unify&type=Date" width="600" alt="Unify star history chart">
+    <img src="https://api.star-history.com/svg?repos=Hiroyki/Unify&type=Date" width="620" alt="Unify star history chart">
   </picture>
 </a>
 
@@ -236,18 +240,22 @@ Found a security problem? Please report it privately; see [SECURITY.md](SECURITY
 
 ## License
 
-Unify is released under the [MIT License](LICENSE).
-
-The intro video in `video/` uses third-party music, sound effects, and fonts under their own licenses; see [video/CREDITS.md](video/CREDITS.md). Service names and logos belong to their owners.
+Unify is available under the [MIT License](LICENSE). Product and service names and logos belong to their respective owners. Media used by the product demo retains its original licensing; see [`video/CREDITS.md`](video/CREDITS.md).
 
 ---
 
 <div align="center">
 
-**Unify** · [Download](https://github.com/Hiroyki/Unify/releases) · [Report an issue](https://github.com/Hiroyki/Unify/issues) · [Contribute](CONTRIBUTING.md)
+### One window is enough.
 
-Made with 💙 by [Hiroyki](https://github.com/Hiroyki)
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Get_Unify_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Get Unify for Windows"></a>
 
-<sub>Unify is not affiliated with WhatsApp, Google, Microsoft, Meta, Discord, Slack, or any other service listed above.</sub>
+<br><br>
+
+[Releases](https://github.com/Hiroyki/Unify/releases) · [Issues](https://github.com/Hiroyki/Unify/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Made with focus by [Hiroyki](https://github.com/Hiroyki)
+
+<sub>Unify is not affiliated with WhatsApp, Google, Microsoft, Meta, Discord, Slack, or any other listed service.</sub>
 
 </div>
