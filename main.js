@@ -240,7 +240,20 @@ app.on('web-contents-created', (_e, contents) => {
       if (AUTH_HOST.test(u.hostname) && /(oauth|login|auth|signin|sso)/i.test(u.pathname + u.search)) {
         return {
           action: 'allow',
-          overrideBrowserWindowOptions: { width: 520, height: 720, autoHideMenuBar: true, parent: win },
+          overrideBrowserWindowOptions: {
+            width: 520,
+            height: 720,
+            autoHideMenuBar: true,
+            parent: win,
+            // Same locked-down preload as the services, so sign-in popups
+            // (e.g. "Sign in with Google") cannot trigger the Windows security key prompt either.
+            webPreferences: {
+              preload: path.join(__dirname, 'webview-preload.js'),
+              nodeIntegration: false,
+              contextIsolation: true,
+              sandbox: true,
+            },
+          },
         };
       }
       // Every other link opens in the default browser.

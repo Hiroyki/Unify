@@ -8,10 +8,8 @@ contextBridge.exposeInMainWorld('__unifyBridge', {
   notificationClicked: () => ipcRenderer.sendToHost('notification-click'),
 });
 
-// Turn off WebAuthn (passkeys / security keys) inside services. In an embedded app,
-// Google and others would otherwise trigger the Windows Security "Insert your security
-// key" dialog for an unverified app. Without it, sites fall back to password sign-in.
-// Runs synchronously in the page's world, before any page script.
+// Embedded services cannot safely use passkeys until Unify has trusted code signing.
+// Reject only WebAuthn requests so sites fall back to password or another sign-in method.
 function disableWebAuthn() {
   try { delete window.PublicKeyCredential; } catch (e) {}
   try { Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }); } catch (e) {}

@@ -14,7 +14,7 @@
 
 ### Your chats, inboxes, work tools, AI assistants, and music—without the tab hunt.
 
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Download_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Download Unify for Windows"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.1.exe"><img src="https://img.shields.io/badge/Download_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Download Unify for Windows"></a>
 &nbsp;
 <a href="#build-from-source"><img src="https://img.shields.io/badge/Build_from_source-171b22?style=for-the-badge&logo=github&logoColor=white" height="46" alt="Build Unify from source"></a>
 
@@ -111,7 +111,7 @@ Your day should not be a row of 30 tabs. Unify gives the web apps you already us
 
 | Platform | Availability | Package |
 | --- | --- | --- |
-| 🪟 **Windows 10/11** | **Available now** | [Download `Unify-Setup-0.1.0.exe`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe) |
+| 🪟 **Windows 10/11** | **Available now** | [Download `Unify-Setup-0.1.1.exe`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.1.exe) |
 | 🍎 **macOS** | Packaging configured; release coming soon | DMG for Intel and Apple silicon |
 | 🐧 **Linux** | Packaging configured; release coming soon | AppImage and `.deb` for x64 and arm64 |
 
@@ -248,7 +248,7 @@ Unify is available under the [MIT License](LICENSE). Product and service names a
 
 ### One window is enough.
 
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.0.exe"><img src="https://img.shields.io/badge/Get_Unify_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Get Unify for Windows"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.1.exe"><img src="https://img.shields.io/badge/Get_Unify_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Get Unify for Windows"></a>
 
 <br><br>
 

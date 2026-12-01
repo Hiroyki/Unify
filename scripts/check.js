@@ -29,6 +29,15 @@ for (const required of [pkg.main, 'index.html', 'build/icon.png']) {
   }
 }
 
+// Release links are versioned because GitHub's latest-download URL still needs the
+// exact asset name. Catch stale buttons before publishing an installer.
+const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+const installer = `Unify-Setup-${pkg.version}.exe`;
+if (!readme.includes(installer) || /Unify-Setup-(?!\$\{version\})\d+\.\d+\.\d+\.exe/g.test(readme.replaceAll(installer, ''))) {
+  failed++;
+  console.error(`FAIL  README installer links must all use ${installer}`);
+}
+
 if (failed) {
   console.error(`\n${failed} problem(s) found.`);
   process.exit(1);

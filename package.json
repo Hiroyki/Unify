@@ -1,7 +1,7 @@
 {
   "name": "unify",
   "productName": "Unify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Every chat app. One calm window. WhatsApp, Telegram, Discord, Slack, Gmail, ChatGPT, Spotify and more in one desktop app.",
   "author": "Hiroyki",
   "license": "MIT",
@@ -52,11 +52,17 @@
       "buildResources": "build"
     },
     "files": [
-      "**/*",
-      "!scripts/**",
-      "!build/**",
-      "!dist/**",
-      "!video/**"
+      "main.js",
+      "preload.js",
+      "webview-preload.js",
+      "renderer.js",
+      "palette.js",
+      "logo.js",
+      "index.html",
+      "styles.css",
+      "tiles.css",
+      "palette.css",
+      "package.json"
     ],
     "win": {
       "target": [
