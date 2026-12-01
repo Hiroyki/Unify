@@ -176,12 +176,11 @@ npm run check         # Validate application source files
 
 | Path | Purpose |
 | --- | --- |
-| `main.js` | Electron lifecycle, windows, menus, sessions, and tray |
-| `renderer.js` | Services, sidebar, webviews, command palette, and interactions |
-| `index.html` | Main application window |
-| `styles.css`, `tiles.css`, `palette.css` | Interface styling |
-| `preload.js`, `webview-preload.js` | Restricted bridges between the app and web content |
-| `logo.js`, `build/` | Shared logo source and Windows icon assets |
+| `src/main/` | Electron lifecycle, windows, menus, sessions, tray, and the restricted preload bridges |
+| `src/renderer/` | Main window: services, sidebar, webviews, command palette, styling, and the shared logo |
+| `src/extensions/` | Bundled WAIncognito extension for WhatsApp |
+| `scripts/` | Source check and icon generator |
+| `build/` | Windows icon assets |
 | `video/` | Product-demo source, UI captures, and licensed media credits |
 
 </details>

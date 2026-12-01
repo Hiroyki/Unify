@@ -4,6 +4,16 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- WhatsApp calls: call windows the page opens itself (blank or same-site popups) now open inside Unify, in the service's own session, instead of being blocked.
+
+### Added
+- WAIncognito bundled for WhatsApp services (hide read receipts, online and typing status). On by default; switch it per service from the right-click menu. Its settings are in WhatsApp's chat-list header.
+- Built-in ad blocker (Ghostery engine, same filter lists as uBlock Origin), on by default for YouTube and YouTube Music and switchable per service from the right-click menu.
+
+### Changed
+- App sources moved into `src/main`, `src/renderer` and `src/extensions`.
+
 ### Coming soon
 - macOS build (Intel and Apple silicon).
 - Linux builds (AppImage and .deb).

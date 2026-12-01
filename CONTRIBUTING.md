@@ -31,12 +31,15 @@ This checks the syntax of every app source file and confirms the required files 
 
 ## Where things live
 
-| File | What to change there |
+| Path | What to change there |
 | --- | --- |
-| `main.js` | Windows, menus, tray, sessions, app lifecycle |
-| `renderer.js` | Sidebar, service presets, webviews, command palette |
-| `index.html`, `*.css` | Layout and styling |
-| `preload.js`, `webview-preload.js` | The restricted bridges between the app and web content |
+| `src/main/main.js` | Windows, menus, tray, sessions, popups, ad blocker, app lifecycle |
+| `src/main/preload.js`, `src/main/webview-preload.js` | The restricted bridges between the app and web content |
+| `src/renderer/renderer.js` | Sidebar, service presets, webviews |
+| `src/renderer/palette.js` | Command palette |
+| `src/renderer/index.html`, `src/renderer/*.css` | Layout and styling |
+| `src/extensions/` | Bundled browser extensions (third-party code, kept as published) |
+| `scripts/` | `npm run check` and the icon generator |
 
 ## Pull requests
 

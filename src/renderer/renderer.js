@@ -590,6 +590,21 @@ async function openServiceMenu(id) {
       persist();
       break;
     case 'mute': toggleMute(id); break;
+    case 'incognito':
+      svc.waIncognito = svc.waIncognito === false; // undefined = on by default
+      persist();
+      await window.unify.extensionsReady();
+      if (st.wv) st.wv.reload();
+      break;
+    case 'adblock': {
+      // undefined = default (on for YouTube / YouTube Music)
+      const on = svc.adblock === undefined ? /(^|\.)youtube\.com$/i.test(new URL(svc.url).hostname) : svc.adblock;
+      svc.adblock = !on;
+      persist();
+      await window.unify.extensionsReady();
+      if (st.wv) st.wv.reload();
+      break;
+    }
     case 'edit': openModal(id); break;
     case 'devtools': if (st.wv) st.wv.openDevTools(); break;
     case 'logout':

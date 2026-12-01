@@ -5,10 +5,9 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const files = fs
-  .readdirSync(root)
-  .filter((f) => f.endsWith('.js'))
-  .concat(fs.readdirSync(__dirname).map((f) => path.join('scripts', f)));
+// App sources under src/ (bundled third-party extensions excluded) plus scripts/.
+const jsIn = (dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => path.join(dir, f));
+const files = [...jsIn(path.join('src', 'main')), ...jsIn(path.join('src', 'renderer')), ...jsIn('scripts')];
 
 let failed = 0;
 for (const file of files) {
@@ -22,7 +21,7 @@ for (const file of files) {
 }
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-for (const required of [pkg.main, 'index.html', 'build/icon.png']) {
+for (const required of [pkg.main, 'src/renderer/index.html', 'src/extensions/waincognito/manifest.json', 'build/icon.png']) {
   if (!fs.existsSync(path.join(root, required))) {
     failed++;
     console.error(`FAIL  missing ${required}`);

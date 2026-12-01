@@ -29,7 +29,7 @@
     "rambox-alternative",
     "unified-inbox"
   ],
-  "main": "main.js",
+  "main": "src/main/main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -52,17 +52,11 @@
       "buildResources": "build"
     },
     "files": [
-      "main.js",
-      "preload.js",
-      "webview-preload.js",
-      "renderer.js",
-      "palette.js",
-      "logo.js",
-      "index.html",
-      "styles.css",
-      "tiles.css",
-      "palette.css",
+      "src/**/*",
       "package.json"
+    ],
+    "asarUnpack": [
+      "src/extensions/**/*"
     ],
     "win": {
       "target": [
@@ -118,5 +112,8 @@
       "runAfterFinish": true,
       "artifactName": "Unify-Setup-${version}.exe"
     }
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3"
   }
 }

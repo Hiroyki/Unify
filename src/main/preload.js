@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('unify', {
   saveConfig: (cfg) => ipcRenderer.send('config:save', cfg),
   serviceMenu: (info) => ipcRenderer.invoke('service:menu', info),
   clearData: (id) => ipcRenderer.invoke('service:clear', id),
+  extensionsReady: () => ipcRenderer.invoke('extensions:ready'),
   setUnread: (total, overlay) => ipcRenderer.send('unread', total, overlay),
   setAppIcon: (dataUrl) => ipcRenderer.send('app-icon', dataUrl),
   setTheme: (theme) => ipcRenderer.send('theme', theme),

@@ -3,7 +3,7 @@
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { logoSVG } = require('../logo.js');
+const { logoSVG } = require('../src/renderer/logo.js');
 
 const SIZE = 512;
 

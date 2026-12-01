@@ -141,6 +141,84 @@ function setupSession(id) {
   ses.setPermissionCheckHandler((_wc, perm) => (perm === 'notifications' ? notificationsAllowed(id) : true));
 }
 
+/* ---------- extensions ---------- */
+// WAIncognito (hides read receipts / online / typing) is bundled and loaded into
+// every WhatsApp service's own session. On by default, switchable per service.
+// Its settings live inside WhatsApp itself (the incognito icon in the chat list header).
+// In the installed app the folder is unpacked next to app.asar (see build.asarUnpack).
+const WAI_DIR = path.join(__dirname, '..', 'extensions', 'waincognito').replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+const isWhatsApp = (svc) => hostOf(svc.url) === 'web.whatsapp.com';
+const wantsIncognito = (svc) => isWhatsApp(svc) && svc.waIncognito !== false;
+let extensionsReady = Promise.resolve();
+
+async function syncExtensions(svc) {
+  const ses = session.fromPartition(`persist:svc-${svc.id}`);
+  const api = ses.extensions || ses;
+  const loaded = api.getAllExtensions().find((x) => x.path === WAI_DIR);
+  if (wantsIncognito(svc) && !loaded) await api.loadExtension(WAI_DIR);
+  else if (!wantsIncognito(svc) && loaded) api.removeExtension(loaded.id);
+}
+
+/* ---------- ad blocker ---------- */
+// uBlock Origin Lite cannot run in Electron (it needs declarativeNetRequest), so ads are
+// blocked with Ghostery's adblocker, which uses the same filter lists (EasyList, uBlock filters).
+// On by default for YouTube / YouTube Music, switchable per service from its right-click menu.
+const AD_DEFAULT_HOST = /(^|\.)youtube\.com$/i;
+const wantsAdblock = (svc) => (svc.adblock === undefined ? AD_DEFAULT_HOST.test(hostOf(svc.url)) : !!svc.adblock);
+const AD_CACHE_DAYS = 3;
+const adPreloads = new Map(); // service id -> registered preload id
+let blockerPromise = null;
+
+// The filter engine is built once, cached on disk and refreshed every few days.
+function getBlocker() {
+  if (blockerPromise) return blockerPromise;
+  blockerPromise = (async () => {
+    const { ElectronBlocker } = require('@ghostery/adblocker-electron');
+    const cache = dataFile('adblock-engine.bin');
+    try {
+      if (Date.now() - fs.statSync(cache).mtimeMs < AD_CACHE_DAYS * 864e5) {
+        return ElectronBlocker.deserialize(new Uint8Array(fs.readFileSync(cache)));
+      }
+    } catch { /* no cache or outdated format: download below */ }
+    const blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch);
+    try { fs.writeFileSync(cache, blocker.serialize()); } catch { /* cache is optional */ }
+    return blocker;
+  })();
+  blockerPromise.then((blocker) => {
+    // Cosmetic filtering (hiding ad elements) talks to the main process over these channels.
+    ipcMain.handle('@ghostery/adblocker/inject-cosmetic-filters', (e, url, msg) => blocker.onInjectCosmeticFilters(e, url, msg));
+    ipcMain.handle('@ghostery/adblocker/is-mutation-observer-enabled', (e) => blocker.onIsMutationObserverEnabled(e));
+  }, () => { blockerPromise = null; }); // offline: try again next time
+  return blockerPromise;
+}
+
+async function syncAdblock(svc) {
+  const ses = session.fromPartition(`persist:svc-${svc.id}`);
+  const on = adPreloads.has(svc.id);
+  if (wantsAdblock(svc) && !on) {
+    const blocker = await getBlocker();
+    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (d, cb) => blocker.onBeforeRequest(d, cb));
+    ses.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (d, cb) => blocker.onHeadersReceived(d, cb));
+    const filePath = require.resolve('@ghostery/adblocker-electron-preload');
+    adPreloads.set(svc.id, ses.registerPreloadScript({ type: 'frame', filePath }));
+  } else if (!wantsAdblock(svc) && on) {
+    ses.webRequest.onBeforeRequest(null);
+    ses.webRequest.onHeadersReceived(null);
+    ses.unregisterPreloadScript(adPreloads.get(svc.id));
+    adPreloads.delete(svc.id);
+  }
+}
+
+function syncAllExtensions() {
+  extensionsReady = extensionsReady
+    .then(() => Promise.all(config.services.flatMap((s) => [
+      syncExtensions(s).catch((err) => console.error('Extension load failed for', s.name, err)),
+      syncAdblock(s).catch((err) => console.error('Ad blocker failed for', s.name, err)),
+    ])))
+    .then(() => {});
+}
+
 /* ---------- window ---------- */
 function showWindow() {
   if (!win) return;
@@ -192,7 +270,7 @@ function createWindow() {
       app.exit(0);
     }, Number(process.env.UNIFY_CAPTURE_DELAY || 4000)));
   }
-  win.loadFile(path.join(__dirname, 'index.html'), { query: { theme: config.theme === 'light' ? 'light' : 'dark' } });
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'), { query: { theme: config.theme === 'light' ? 'light' : 'dark' } });
 
   // Test hook: UNIFY_SHOW=add|palette opens that panel shortly after start.
   if (process.env.UNIFY_SHOW) {
@@ -230,10 +308,53 @@ function createWindow() {
 /* ---------- webview contents: popups & right-click ---------- */
 const AUTH_HOST = /(^|\.)(accounts\.google\.com|login\.microsoftonline\.com|login\.live\.com|appleid\.apple\.com|facebook\.com|slack\.com|discord\.com|github\.com)$/i;
 
+// Same locked-down settings as the services themselves.
+const CHILD_PREFS = {
+  preload: path.join(__dirname, 'webview-preload.js'),
+  nodeIntegration: false,
+  contextIsolation: true,
+  sandbox: true,
+};
+
+// Is this popup an app window the page itself opened (e.g. a WhatsApp call window)?
+// Only real popups (window.open with a size, not links with target=_blank) that are
+// blank or on the same site as the page that opened them.
+function isAppPopup(contents, url, disposition) {
+  if (disposition !== 'new-window') return false;
+  if (!url || url === 'about:blank') return true;
+  try {
+    const site = (h) => h.split('.').slice(-2).join('.');
+    return site(new URL(url).hostname) === site(new URL(contents.getURL()).hostname);
+  } catch {
+    return false;
+  }
+}
+
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() !== 'webview') return;
+  lockDown(contents);
+});
 
-  contents.setWindowOpenHandler(({ url }) => {
+function lockDown(contents) {
+  // Windows opened from here (call windows, sign-in popups) get the same rules.
+  contents.on('did-create-window', (child) => lockDown(child.webContents));
+
+  contents.setWindowOpenHandler(({ url, disposition }) => {
+    // Call / chat popups stay inside Unify, in the service's own session (login, mic, camera).
+    if (isAppPopup(contents, url, disposition)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 900,
+          height: 640,
+          minWidth: 360,
+          minHeight: 400,
+          autoHideMenuBar: true,
+          backgroundColor: '#000000',
+          webPreferences: CHILD_PREFS,
+        },
+      };
+    }
     try {
       const u = new URL(url);
       // Login (OAuth) popups open in a small window so the sign-in flow keeps working.
@@ -247,12 +368,7 @@ app.on('web-contents-created', (_e, contents) => {
             parent: win,
             // Same locked-down preload as the services, so sign-in popups
             // (e.g. "Sign in with Google") cannot trigger the Windows security key prompt either.
-            webPreferences: {
-              preload: path.join(__dirname, 'webview-preload.js'),
-              nodeIntegration: false,
-              contextIsolation: true,
-              sandbox: true,
-            },
+            webPreferences: CHILD_PREFS,
           },
         };
       }
@@ -305,7 +421,7 @@ app.on('web-contents-created', (_e, contents) => {
     );
     Menu.buildFromTemplate(items).popup({ window: win });
   });
-});
+}
 
 /* ---------- menu & keyboard shortcuts ---------- */
 function buildAppMenu() {
@@ -385,7 +501,13 @@ function buildAppMenu() {
 }
 
 /* ---------- IPC from the UI ---------- */
-ipcMain.handle('config:load', () => config);
+// Wait for extensions so the first WhatsApp page load already has them.
+// (At most 8 s, so a slow first filter-list download never holds up the window.)
+ipcMain.handle('config:load', async () => {
+  await Promise.race([extensionsReady, new Promise((r) => setTimeout(r, 8000))]);
+  return config;
+});
+ipcMain.handle('extensions:ready', () => extensionsReady);
 
 ipcMain.on('config:save', (_e, next) => {
   if (!next || !Array.isArray(next.services)) return;
@@ -395,12 +517,26 @@ ipcMain.on('config:save', (_e, next) => {
   if (loginChanged) applyLoginItem();
   if (menuChanged) buildAppMenu();
   config.services.forEach((s) => setupSession(s.id));
+  syncAllExtensions();
   writeJson('config.json', config);
 });
 
 ipcMain.handle('service:menu', (_e, info) => new Promise((resolve) => {
   const { id, name, muted, keepAwake, sleeping, active } = info;
   const mb = sleeping ? null : serviceMB(id, memorySnapshot());
+  const svc = config.services.find((s) => s.id === id);
+  const extraItems = [];
+  if (svc && isWhatsApp(svc)) {
+    extraItems.push({
+      label: 'WAIncognito (Hide Read Receipts & Online)',
+      type: 'checkbox',
+      checked: wantsIncognito(svc),
+      click: () => pick('incognito'),
+    });
+  }
+  if (svc) {
+    extraItems.push({ label: 'Ad Blocker', type: 'checkbox', checked: wantsAdblock(svc), click: () => pick('adblock') });
+  }
   let done = false;
   const pick = (v) => { if (!done) { done = true; resolve(v); } };
   Menu.buildFromTemplate([
@@ -416,6 +552,7 @@ ipcMain.handle('service:menu', (_e, info) => new Promise((resolve) => {
       checked: !!keepAwake,
       click: () => pick('keepAwake'),
     },
+    ...extraItems,
     { type: 'separator' },
     { label: muted ? 'Unmute Sound & Notifications' : 'Mute', click: () => pick('mute') },
     { label: 'Edit…', click: () => pick('edit') },
@@ -488,6 +625,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     config = { ...DEFAULT_CONFIG, ...readJson('config.json', {}) };
     config.services.forEach((s) => setupSession(s.id));
+    syncAllExtensions();
     applyLoginItem();
     buildAppMenu();
     createWindow();
