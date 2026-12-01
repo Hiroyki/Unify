@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/social-preview.png">
-  <img src="docs/banner.svg" width="100%" alt="Unify: every chat app in one calm window">
-</picture>
+<img src="docs/social-preview.png" width="100%" alt="Unify: every chat app in one calm window">
 
 <br>
 
