@@ -20,16 +20,16 @@ function paletteCommands() {
   const cur = getSvc(config.activeId);
 
   config.services.forEach((s, i) => items.push({
-    group: 'Services', title: s.name, sub: i < 9 ? `Ctrl+${i + 1}` : '',
+    group: 'Services', title: s.name, sub: i < 9 ? kb(`Ctrl+${i + 1}`) : '',
     icon: () => makeIcon(s.name, s.color, s.icon), run: () => setActive(s.id),
   }));
 
   const act = (title, sub, glyph, run) => items.push({ group: 'Actions', title, sub, glyph, run });
-  act(config.theme === 'dark' ? 'Switch to White Mode' : 'Switch to Black Mode', 'Ctrl+Shift+L', 'theme', () => toggleTheme());
-  act(config.dnd ? 'Turn Off Do Not Disturb' : 'Turn On Do Not Disturb', 'Ctrl+Shift+M', 'moon', toggleDnd);
-  act('Add Custom Service…', 'Ctrl+N', 'plus', () => openModal());
+  act(config.theme === 'dark' ? 'Switch to White Mode' : 'Switch to Black Mode', kb('Ctrl+Shift+L'), 'theme', () => toggleTheme());
+  act(config.dnd ? 'Turn Off Do Not Disturb' : 'Turn On Do Not Disturb', kb('Ctrl+Shift+M'), 'moon', toggleDnd);
+  act('Add Custom Service…', kb('Ctrl+N'), 'plus', () => openModal());
   if (cur) {
-    act(`Reload ${cur.name}`, 'Ctrl+R', 'reload', () => { const st = views.get(cur.id); if (st && st.wv) st.wv.reload(); });
+    act(`Reload ${cur.name}`, kb('Ctrl+R'), 'reload', () => { const st = views.get(cur.id); if (st && st.wv) st.wv.reload(); });
     act(cur.muted ? `Unmute ${cur.name}` : `Mute ${cur.name}`, '', 'mute', () => toggleMute(cur.id));
   }
   if (config.services.length > 1) {
@@ -37,7 +37,7 @@ function paletteCommands() {
       if (s.id !== config.activeId && !s.keepAwake) hibernate(s.id);
     }));
   }
-  act('Memory Usage…', 'Ctrl+Shift+U', 'chart', () => window.unify.ramReport());
+  act('Memory Usage…', kb('Ctrl+Shift+U'), 'chart', () => window.unify.ramReport());
 
   PRESETS.forEach((p) => items.push({
     group: 'Add', title: `Add ${p.name}`, sub: p.cat, key: p.name,

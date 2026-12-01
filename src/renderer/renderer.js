@@ -4,6 +4,16 @@ const $ = (sel) => document.querySelector(sel);
 // Theme is passed in the page URL by the main process so the first paint is already right.
 document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';
 
+// macOS: room for the traffic lights, and shortcuts shown with Mac symbols (Ctrl+Shift+L → ⇧⌘L).
+const IS_MAC = window.unify.platform === 'darwin';
+document.documentElement.classList.toggle('mac', IS_MAC);
+const kb = (s) => (IS_MAC ? s.replace(/Ctrl\+Shift\+/g, '⇧⌘').replace(/Ctrl\+/g, '⌘') : s);
+function localizeShortcuts() {
+  if (!IS_MAC) return;
+  document.querySelectorAll('[title]').forEach((el) => { el.title = kb(el.title); });
+  document.querySelectorAll('kbd').forEach((el) => { if (el.textContent === 'Ctrl') el.textContent = '⌘'; });
+}
+
 // Google's favicon service, used for Google products whose own /favicon.ico is the generic "G".
 const s2 = (domain) => `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
@@ -198,7 +208,7 @@ function buildItem(svc, index) {
   item.classList.toggle('sleeping', !!(st && !st.wv));
   item.dataset.id = svc.id;
   item.draggable = true;
-  item.title = index < 9 ? `${svc.name}  (Ctrl+${index + 1})` : svc.name;
+  item.title = index < 9 ? `${svc.name}  (${kb(`Ctrl+${index + 1}`)})` : svc.name;
   item.append(makeIcon(svc.name, svc.color, svc.icon));
 
   if (st && (st.unread || st.dot)) {
@@ -290,9 +300,9 @@ function renderDndButton() {
   const btn = $('#dnd-btn');
   btn.innerHTML = SVG.moon;
   btn.classList.toggle('on', config.dnd);
-  btn.title = config.dnd
+  btn.title = kb(config.dnd
     ? 'Do Not Disturb is ON: notifications and sound are off (Ctrl+Shift+M)'
-    : 'Do Not Disturb (Ctrl+Shift+M)';
+    : 'Do Not Disturb (Ctrl+Shift+M)');
   document.body.classList.toggle('dnd', config.dnd);
 }
 
@@ -356,7 +366,15 @@ function wake(id) {
   const wv = document.createElement('webview');
   wv.setAttribute('partition', `persist:svc-${svc.id}`);
   wv.setAttribute('allowpopups', '');
-  wv.setAttribute('src', svc.url);
+  // The page loads only once the main process has attached this service's ad blocker and
+  // extensions (WAIncognito) to its session. Otherwise a newly added service opens without
+  // them, and single-page apps like YouTube Music or WhatsApp never navigate again to pick
+  // them up. At most 10 s (first filter-list download), then it loads anyway.
+  Promise.race([window.unify.extensionsReady(), new Promise((r) => setTimeout(r, 10000))])
+    .catch(() => {})
+    .then(() => {
+      if (st.wv === wv && !wv.getAttribute('src')) wv.setAttribute('src', (getSvc(id) || svc).url);
+    });
 
   Object.assign(st, { wv, ready: false, firstLoad: true, error: false, lastActive: Date.now() });
   st.loader.classList.remove('hidden');
@@ -873,7 +891,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   config.theme = theme;
   window.unify.setTheme(theme);
-  $('#theme-btn').title = theme === 'dark' ? 'Switch to white mode (Ctrl+Shift+L)' : 'Switch to black mode (Ctrl+Shift+L)';
+  $('#theme-btn').title = kb(theme === 'dark' ? 'Switch to white mode (Ctrl+Shift+L)' : 'Switch to black mode (Ctrl+Shift+L)');
 }
 
 // Circular reveal that grows from where you clicked (View Transitions API).
@@ -1030,6 +1048,7 @@ window.unify.onCmd((cmd, arg) => {
 /* ---------- start ---------- */
 (async function init() {
   $('#tb-logo').innerHTML = logoSVG('tb');
+  localizeShortcuts();
   mountLiveLogo();
   drawAppIcon(256).then((icon) => { if (icon) window.unify.setAppIcon(icon); });
 
