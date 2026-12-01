@@ -1,0 +1,203 @@
+/* Unify welcome: four small live illustrations of how the app works. Pure CSS loops. */
+
+/* mini cards inside the illustrations need to stand out from the tile in both themes */
+:root { --mini: #ffffff; --stage: rgba(118, 118, 128, .10); }
+:root[data-theme="dark"] { --mini: #1d1d1f; --stage: #141416; }
+:root[data-theme="dark"] .tile:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+:root[data-theme="dark"] .acc, :root[data-theme="dark"] .dn-stack span { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+@media (max-width: 980px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+.tile {
+  margin: 0;
+  padding: 12px 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(20px) saturate(1.4);
+  animation: rise-in .8s var(--ease) both;
+  transition: transform .35s var(--spring);
+}
+.tile:nth-child(1) { animation-delay: .3s; }
+.tile:nth-child(2) { animation-delay: .38s; }
+.tile:nth-child(3) { animation-delay: .46s; }
+.tile:nth-child(4) { animation-delay: .54s; }
+.tile:hover { transform: translateY(-3px); }
+
+.t-visual {
+  position: relative;
+  height: 86px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--stage);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.tile figcaption { color: var(--dim); font: 400 12.5px/1.4 var(--font-display); letter-spacing: -.01em; padding: 0 2px; }
+.tile figcaption b { color: var(--text); font-weight: 600; }
+
+/* 1 · switch: a selection hops across icons while Ctrl + number counts along */
+.sw-row {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--mini);
+  box-shadow: var(--shadow-icon);
+}
+.sw-row .svc-icon { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 7px; font-size: 11px; box-shadow: none; }
+.sw-sel {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--select);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  animation: sw-hop 7.5s var(--spring) infinite;
+}
+@keyframes sw-hop {
+  0%, 16% { transform: translateX(0); }
+  20%, 36% { transform: translateX(34px); }
+  40%, 56% { transform: translateX(68px); }
+  60%, 76% { transform: translateX(102px); }
+  80%, 96% { transform: translateX(136px); }
+  100% { transform: translateX(0); }
+}
+.sw-keys { display: flex; align-items: center; gap: 4px; margin-top: 9px; }
+.sw-num {
+  display: inline-block;
+  height: 18px;
+  min-width: 18px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--mini);
+  box-shadow: var(--shadow-icon);
+  text-align: center;
+}
+.sw-num b { display: flex; flex-direction: column; animation: sw-count 7.5s var(--spring) infinite; }
+.sw-num span { height: 18px; font: 600 11px/18px var(--font); color: var(--accent); }
+@keyframes sw-count {
+  0%, 16% { transform: translateY(0); }
+  20%, 36% { transform: translateY(-18px); }
+  40%, 56% { transform: translateY(-36px); }
+  60%, 76% { transform: translateY(-54px); }
+  80%, 96% { transform: translateY(-72px); }
+  100% { transform: translateY(0); }
+}
+
+/* 2 · sleep: idle services drain their memory bar and doze off */
+.t-sleep { align-items: stretch; gap: 6px; padding: 0 18px; }
+.sl-row { position: relative; display: flex; align-items: center; gap: 8px; }
+.sl-row .svc-icon { width: 16px; height: 16px; border-radius: 4px; font-size: 8px; box-shadow: none; }
+.sl-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.sl-bar span { display: block; height: 100%; width: var(--w); border-radius: 3px; background: linear-gradient(90deg, #30d158, #34c759); }
+.sl-row:nth-child(1) { --w: 72%; }
+.sl-row:nth-child(2) { --w: 58%; }
+.sl-row:nth-child(3) { --w: 64%; }
+.sl-row:nth-child(4) { --w: 50%; }
+.sl-row.idle .sl-bar span { animation: drain 6s var(--ease) infinite; }
+.sl-row.idle .svc-icon { animation: doze 6s var(--ease) infinite; }
+.sl-row em {
+  position: absolute;
+  right: -10px;
+  top: -9px;
+  color: var(--accent);
+  font: italic 700 11px/1 var(--font-display);
+  opacity: 0;
+  animation: zz 6s var(--ease) infinite;
+}
+.sl-row.late .sl-bar span, .sl-row.late .svc-icon, .sl-row.late em { animation-delay: .9s; }
+@keyframes drain { 0%, 25% { width: var(--w); } 45%, 85% { width: 5%; } 100% { width: var(--w); } }
+@keyframes doze { 0%, 25% { opacity: 1; } 45%, 85% { opacity: .3; } 100% { opacity: 1; } }
+@keyframes zz {
+  0%, 40% { opacity: 0; transform: translate(0, 4px) scale(.8); }
+  50%, 80% { opacity: 1; transform: translate(2px, -2px) scale(1); }
+  90%, 100% { opacity: 0; transform: translate(4px, -6px) scale(1.1); }
+}
+
+/* 3 · accounts: personal and work cards take turns in front */
+.acc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  margin: -21px 0 0 -75px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--mini);
+  box-shadow: var(--card-shadow);
+}
+.acc .svc-icon { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; box-shadow: none; flex: none; }
+.acc span { display: grid; color: var(--dim); font-size: 11px; line-height: 1.25; }
+.acc span b { color: var(--text); font-size: 12px; font-weight: 600; }
+.acc-a { animation: acc-a 5s var(--spring) infinite; }
+.acc-b { animation: acc-b 5s var(--spring) infinite; }
+@keyframes acc-a {
+  0%, 42% { transform: translate(-12px, -9px); z-index: 2; opacity: 1; }
+  50%, 92% { transform: translate(12px, 11px) scale(.93); z-index: 1; opacity: .6; }
+  100% { transform: translate(-12px, -9px); z-index: 2; opacity: 1; }
+}
+@keyframes acc-b {
+  0%, 42% { transform: translate(12px, 11px) scale(.93); z-index: 1; opacity: .6; }
+  50%, 92% { transform: translate(-12px, -9px); z-index: 2; opacity: 1; }
+  100% { transform: translate(12px, 11px) scale(.93); z-index: 1; opacity: .6; }
+}
+
+/* 4 · do not disturb: the switch flips on and the notification stack fades away */
+.t-dnd { gap: 12px; }
+.dn-stack { position: relative; width: 150px; height: 34px; animation: hush 6s var(--ease) infinite; }
+.dn-stack span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  border-radius: 8px;
+  background: var(--mini);
+  box-shadow: var(--card-shadow);
+}
+.dn-stack span::before { content: ""; position: absolute; left: 6px; top: 6px; width: 10px; height: 10px; border-radius: 3px; background: var(--dot-c, #25d366); }
+.dn-stack span::after { content: ""; position: absolute; left: 22px; right: 34px; top: 9px; height: 4px; border-radius: 2px; background: var(--fill); }
+.dn-stack span:nth-child(1) { top: 0; z-index: 3; }
+.dn-stack span:nth-child(2) { top: 6px; z-index: 2; transform: scale(.93); opacity: .7; --dot-c: #4a154b; }
+.dn-stack span:nth-child(3) { top: 12px; z-index: 1; transform: scale(.86); opacity: .45; --dot-c: #5865f2; }
+@keyframes hush {
+  0%, 40% { opacity: 1; filter: none; transform: none; }
+  50%, 88% { opacity: .15; filter: blur(2px); transform: translateY(-4px) scale(.94); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+.dn-toggle { display: flex; align-items: center; gap: 7px; color: var(--dim); }
+.dn-label { color: var(--text); font: 500 11.5px/1 var(--font); margin-right: 2px; }
+.dn-toggle svg { width: 16px; height: 16px; animation: moon 6s var(--ease) infinite; }
+.dn-track { position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--fill); animation: track 6s var(--ease) infinite; }
+.dn-knob {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  animation: knob 6s var(--spring) infinite;
+}
+@keyframes track { 0%, 40% { background: var(--fill); } 46%, 90% { background: #5e5ce6; } 96%, 100% { background: var(--fill); } }
+@keyframes knob { 0%, 40% { transform: none; } 46%, 90% { transform: translateX(16px); } 96%, 100% { transform: none; } }
+@keyframes moon {
+  0%, 40% { color: var(--dim); fill: none; }
+  46%, 90% { color: #5e5ce6; fill: #5e5ce6; }
+  96%, 100% { color: var(--dim); fill: none; }
+}

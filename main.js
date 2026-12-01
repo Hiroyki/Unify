@@ -1,0 +1,491 @@
+'use strict';
+const {
+  app, BrowserWindow, ipcMain, Menu, Tray, shell, session, nativeImage, clipboard, screen, dialog,
+  webContents,
+} = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+// Separate profile (for testing): UNIFY_PROFILE=folder npm start
+if (process.env.UNIFY_PROFILE) {
+  app.setPath('userData', path.resolve(process.env.UNIFY_PROFILE));
+} else {
+  // Move data from the app's former names so services and logins carry over.
+  const appData = app.getPath('appData');
+  const newDir = path.join(appData, 'Unify');
+  const oldDir = ['Orbit', 'Chitchat', 'Rumpi'].map((n) => path.join(appData, n)).find((d) => fs.existsSync(d));
+  if (oldDir && !fs.existsSync(newDir)) {
+    try {
+      fs.renameSync(oldDir, newDir);
+    } catch {
+      app.setPath('userData', oldDir); // old folder is in use: keep using it as-is
+    }
+  }
+}
+
+// RAM saving: don't keep a spare renderer process around, and don't keep
+// previous pages in memory after navigating (back-forward cache).
+app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,BackForwardCache');
+
+// Many web apps (WhatsApp, Google) reject user agents that contain "Electron".
+// Present a plain Chrome user agent instead.
+const UA = app.userAgentFallback.replace(/\s(Electron|unify)\/\S+/gi, '');
+app.userAgentFallback = UA;
+app.setAppUserModelId('com.unify.app');
+
+let win = null;
+let tray = null;
+let quitting = false;
+let lastTotal = 0;
+const DEFAULT_CONFIG = { services: [], activeId: null, dnd: false, hibernateMinutes: 10, theme: 'dark' };
+
+// Started by Windows at login: stay in the tray instead of popping a window up.
+const startHidden = process.argv.includes('--hidden');
+
+// Start with Windows (installed app only; on by default, switchable from the menu).
+function applyLoginItem() {
+  if (!app.isPackaged) return;
+  app.setLoginItemSettings({ openAtLogin: config.openAtLogin !== false, args: ['--hidden'] });
+}
+
+// Title-bar colours per theme (the Windows min/max/close buttons are drawn by the OS).
+const THEMES = {
+  dark: { bg: '#000000', overlay: { color: '#000000', symbolColor: '#f5f5f7', height: 40 } },
+  light: { bg: '#ffffff', overlay: { color: '#ffffff', symbolColor: '#1d1d1f', height: 40 } },
+};
+const themeOf = (name) => THEMES[name] || THEMES.dark;
+let config = { ...DEFAULT_CONFIG };
+const readySessions = new Set();
+
+/* ---------- RAM monitoring ---------- */
+function guestFor(id) {
+  const storage = session.fromPartition(`persist:svc-${id}`).storagePath;
+  return webContents.getAllWebContents().find((wc) =>
+    !wc.isDestroyed() && wc.getType() === 'webview' && wc.session.storagePath === storage);
+}
+
+function memorySnapshot() {
+  const byPid = new Map();
+  let totalKB = 0;
+  const metrics = app.getAppMetrics();
+  for (const m of metrics) {
+    byPid.set(m.pid, m.memory.workingSetSize);
+    totalKB += m.memory.workingSetSize;
+  }
+  return { byPid, totalMB: Math.round(totalKB / 1024), count: metrics.length };
+}
+
+// null = the service is asleep (has no process).
+function serviceMB(id, snap) {
+  const wc = guestFor(id);
+  if (!wc) return null;
+  const kb = snap.byPid.get(wc.getOSProcessId());
+  return kb ? Math.round(kb / 1024) : 0;
+}
+
+async function showRamReport() {
+  const snap = memorySnapshot();
+  const lines = config.services.map((s) => {
+    const mb = serviceMB(s.id, snap);
+    return `${s.name}: ${mb === null ? 'asleep 💤' : `${mb} MB`}${s.keepAwake ? ' (always active)' : ''}`;
+  });
+  const mins = config.hibernateMinutes;
+  await dialog.showMessageBox(win, {
+    type: 'info',
+    title: 'Memory usage',
+    message: `Unify total: ${snap.totalMB} MB (${snap.count} processes)`,
+    detail: `${lines.join('\n') || 'No services yet.'}\n\nAuto-sleep: ${mins ? `after ${mins} minutes unused` : 'off'}`,
+    buttons: ['OK'],
+  });
+}
+
+/* ---------- storage ---------- */
+const dataFile = (name) => path.join(app.getPath('userData'), name);
+
+function readJson(name, fallback) {
+  try {
+    // Strip a BOM (Notepad/PowerShell like to add one) so JSON.parse doesn't fail.
+    return JSON.parse(fs.readFileSync(dataFile(name), 'utf8').replace(/^﻿/, ''));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(name, data) {
+  try {
+    fs.mkdirSync(app.getPath('userData'), { recursive: true });
+    const tmp = dataFile(name + '.tmp');
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, dataFile(name));
+  } catch (err) {
+    console.error('Failed to save', name, err);
+  }
+}
+
+/* ---------- per-service sessions ---------- */
+const PARTITION_RE = /^persist:svc-([a-z0-9]+)$/;
+
+function notificationsAllowed(id) {
+  const svc = config.services.find((s) => s.id === id);
+  return !config.dnd && !(svc && svc.muted);
+}
+
+function setupSession(id) {
+  if (readySessions.has(id)) return;
+  readySessions.add(id);
+  const ses = session.fromPartition(`persist:svc-${id}`);
+  ses.setUserAgent(UA);
+  // Grant permission requests (mic/camera for calls, notifications, etc.).
+  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(true));
+  // Notifications are checked every time: off when the service is muted or Do Not Disturb is on.
+  ses.setPermissionCheckHandler((_wc, perm) => (perm === 'notifications' ? notificationsAllowed(id) : true));
+}
+
+/* ---------- window ---------- */
+function showWindow() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function boundsVisible(b) {
+  if (b.x === undefined || b.y === undefined) return false;
+  return screen.getAllDisplays().some(({ workArea: a }) =>
+    b.x >= a.x - 50 && b.y >= a.y - 50 && b.x < a.x + a.width - 100 && b.y < a.y + a.height - 100);
+}
+
+function createWindow() {
+  const saved = readJson('window.json', {});
+  const pos = boundsVisible(saved) ? { x: saved.x, y: saved.y } : {};
+  win = new BrowserWindow({
+    width: saved.width || 1280,
+    height: saved.height || 820,
+    ...pos,
+    minWidth: 720,
+    minHeight: 480,
+    title: 'Unify',
+    backgroundColor: themeOf(config.theme).bg,
+    // macOS-style title bar drawn by the page; Windows keeps its min/max/close buttons.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: themeOf(config.theme).overlay,
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      webviewTag: true,
+      spellcheck: true,
+    },
+  });
+
+  if (saved.maximized) win.maximize();
+  // Test hook: UNIFY_CAPTURE=file.png renders the UI hidden and saves a screenshot
+  // (used for the intro video). UNIFY_CAPTURE_DELAY sets the wait in ms.
+  const captureFile = process.env.UNIFY_CAPTURE;
+  win.once('ready-to-show', () => { if (!startHidden && !captureFile) win.show(); });
+  if (captureFile) {
+    win.webContents.once('did-finish-load', () => setTimeout(async () => {
+      const img = await win.webContents.capturePage(undefined, { stayHidden: true });
+      fs.writeFileSync(captureFile, img.toPNG());
+      app.exit(0);
+    }, Number(process.env.UNIFY_CAPTURE_DELAY || 4000)));
+  }
+  win.loadFile(path.join(__dirname, 'index.html'), { query: { theme: config.theme === 'light' ? 'light' : 'dark' } });
+
+  // Test hook: UNIFY_SHOW=add|palette opens that panel shortly after start.
+  if (process.env.UNIFY_SHOW) {
+    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('cmd', process.env.UNIFY_SHOW), 1500));
+  }
+
+  win.on('focus', () => win.flashFrame(false));
+  win.on('close', (e) => {
+    writeJson('window.json', { ...win.getNormalBounds(), maximized: win.isMaximized() });
+    if (!quitting && tray) {
+      e.preventDefault();
+      win.hide();
+    }
+  });
+
+  // The main window must never navigate away or open popups.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+
+  // Lock down every <webview>: only our own tiny preload (notification clicks), no Node access.
+  win.webContents.on('will-attach-webview', (e, prefs, params) => {
+    prefs.preload = path.join(__dirname, 'webview-preload.js');
+    prefs.nodeIntegration = false;
+    prefs.contextIsolation = true;
+    prefs.sandbox = true;
+    const m = PARTITION_RE.exec(params.partition || '');
+    if (!m || !/^https?:/i.test(params.src || '')) {
+      e.preventDefault();
+      return;
+    }
+    setupSession(m[1]);
+  });
+}
+
+/* ---------- webview contents: popups & right-click ---------- */
+const AUTH_HOST = /(^|\.)(accounts\.google\.com|login\.microsoftonline\.com|login\.live\.com|appleid\.apple\.com|facebook\.com|slack\.com|discord\.com|github\.com)$/i;
+
+app.on('web-contents-created', (_e, contents) => {
+  if (contents.getType() !== 'webview') return;
+
+  contents.setWindowOpenHandler(({ url }) => {
+    try {
+      const u = new URL(url);
+      // Login (OAuth) popups open in a small window so the sign-in flow keeps working.
+      if (AUTH_HOST.test(u.hostname) && /(oauth|login|auth|signin|sso)/i.test(u.pathname + u.search)) {
+        return {
+          action: 'allow',
+          overrideBrowserWindowOptions: { width: 520, height: 720, autoHideMenuBar: true, parent: win },
+        };
+      }
+      // Every other link opens in the default browser.
+      if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'mailto:') {
+        shell.openExternal(url);
+      }
+    } catch { /* invalid URL: ignore */ }
+    return { action: 'deny' };
+  });
+
+  contents.on('context-menu', (_ev, p) => {
+    const nav = contents.navigationHistory || contents;
+    const items = [];
+
+    if (p.misspelledWord && p.dictionarySuggestions.length) {
+      p.dictionarySuggestions.slice(0, 5).forEach((s) =>
+        items.push({ label: s, click: () => contents.replaceMisspelling(s) }));
+      items.push({ type: 'separator' });
+    }
+    if (p.linkURL) {
+      items.push(
+        { label: 'Open Link in Browser', click: () => shell.openExternal(p.linkURL) },
+        { label: 'Copy Link', click: () => clipboard.writeText(p.linkURL) },
+        { type: 'separator' },
+      );
+    }
+    if (p.mediaType === 'image' && p.srcURL) {
+      items.push(
+        { label: 'Copy Image', click: () => contents.copyImageAt(p.x, p.y) },
+        { label: 'Save Image…', click: () => contents.downloadURL(p.srcURL) },
+        { type: 'separator' },
+      );
+    }
+    if (p.isEditable) {
+      items.push(
+        { label: 'Cut', enabled: p.editFlags.canCut, click: () => contents.cut() },
+        { label: 'Copy', enabled: p.editFlags.canCopy, click: () => contents.copy() },
+        { label: 'Paste', enabled: p.editFlags.canPaste, click: () => contents.paste() },
+        { label: 'Select All', click: () => contents.selectAll() },
+        { type: 'separator' },
+      );
+    } else if (p.selectionText) {
+      items.push({ label: 'Copy', click: () => contents.copy() }, { type: 'separator' });
+    }
+    items.push(
+      { label: 'Back', enabled: nav.canGoBack(), click: () => nav.goBack() },
+      { label: 'Forward', enabled: nav.canGoForward(), click: () => nav.goForward() },
+      { label: 'Reload', click: () => contents.reload() },
+    );
+    Menu.buildFromTemplate(items).popup({ window: win });
+  });
+});
+
+/* ---------- menu & keyboard shortcuts ---------- */
+function buildAppMenu() {
+  const send = (...args) => win && win.webContents.send('cmd', ...args);
+  const template = [
+    {
+      label: 'Unify',
+      submenu: [
+        { label: 'Command Palette…', accelerator: 'CmdOrCtrl+K', click: () => send('palette') },
+        { label: 'Add Service', accelerator: 'CmdOrCtrl+N', click: () => send('add') },
+        { label: 'Reload Service', accelerator: 'CmdOrCtrl+R', click: () => send('reload') },
+        { label: 'Do Not Disturb', accelerator: 'CmdOrCtrl+Shift+M', click: () => send('dnd') },
+        { type: 'separator' },
+        {
+          label: 'Auto-Sleep',
+          submenu: [0, 5, 10, 30, 60].map((m) => ({
+            label: m ? `After ${m} Minutes Unused` : 'Off (Keep All Services Active)',
+            type: 'radio',
+            checked: config.hibernateMinutes === m,
+            click: () => send('hibernate-minutes', m),
+          })),
+        },
+        { label: 'Memory Usage…', accelerator: 'CmdOrCtrl+Shift+U', click: showRamReport },
+        {
+          label: app.isPackaged ? 'Start with Windows' : 'Start with Windows (installed app only)',
+          type: 'checkbox',
+          enabled: app.isPackaged,
+          checked: app.isPackaged && config.openAtLogin !== false,
+          click: () => send('login-item'),
+        },
+        { type: 'separator' },
+        { label: 'Reload Unify', accelerator: 'CmdOrCtrl+Shift+R', click: () => win && win.reload() },
+        { label: 'Unify DevTools', accelerator: 'F12', click: () => win && win.webContents.toggleDevTools() },
+        { type: 'separator' },
+        { label: 'Quit Unify', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
+      ],
+    },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' },
+      ],
+    },
+    {
+      label: 'View',
+      submenu: [
+        { label: 'Zoom In', accelerator: 'CmdOrCtrl+=', click: () => send('zoom', 1) },
+        { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', click: () => send('zoom', -1) },
+        { label: 'Actual Size', accelerator: 'CmdOrCtrl+0', click: () => send('zoom', 0) },
+        { type: 'separator' },
+        { label: 'Toggle Black / White Mode', accelerator: 'CmdOrCtrl+Shift+L', click: () => send('theme') },
+        { type: 'separator' },
+        { role: 'togglefullscreen' },
+      ],
+    },
+    {
+      label: 'Services',
+      submenu: [
+        { label: 'Next Service', accelerator: 'CmdOrCtrl+Tab', click: () => send('next') },
+        { label: 'Previous Service', accelerator: 'CmdOrCtrl+Shift+Tab', click: () => send('prev') },
+        { type: 'separator' },
+        ...Array.from({ length: 9 }, (_, i) => ({
+          label: `Service ${i + 1}`,
+          accelerator: `CmdOrCtrl+${i + 1}`,
+          click: () => send('goto', i),
+        })),
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/* ---------- IPC from the UI ---------- */
+ipcMain.handle('config:load', () => config);
+
+ipcMain.on('config:save', (_e, next) => {
+  if (!next || !Array.isArray(next.services)) return;
+  const loginChanged = next.openAtLogin !== config.openAtLogin;
+  const menuChanged = loginChanged || next.hibernateMinutes !== config.hibernateMinutes;
+  config = next;
+  if (loginChanged) applyLoginItem();
+  if (menuChanged) buildAppMenu();
+  config.services.forEach((s) => setupSession(s.id));
+  writeJson('config.json', config);
+});
+
+ipcMain.handle('service:menu', (_e, info) => new Promise((resolve) => {
+  const { id, name, muted, keepAwake, sleeping, active } = info;
+  const mb = sleeping ? null : serviceMB(id, memorySnapshot());
+  let done = false;
+  const pick = (v) => { if (!done) { done = true; resolve(v); } };
+  Menu.buildFromTemplate([
+    { label: sleeping ? `${name} · asleep 💤` : `${name} · ${mb ?? '?'} MB RAM`, enabled: false },
+    { type: 'separator' },
+    sleeping
+      ? { label: 'Wake Up', click: () => pick('wake') }
+      : { label: 'Reload', click: () => pick('reload') },
+    { label: 'Put to Sleep Now', enabled: !sleeping && !active, click: () => pick('sleep') },
+    {
+      label: 'Always Active (Keep Notifications)',
+      type: 'checkbox',
+      checked: !!keepAwake,
+      click: () => pick('keepAwake'),
+    },
+    { type: 'separator' },
+    { label: muted ? 'Unmute Sound & Notifications' : 'Mute', click: () => pick('mute') },
+    { label: 'Edit…', click: () => pick('edit') },
+    { type: 'separator' },
+    { label: 'Open DevTools', enabled: !sleeping, click: () => pick('devtools') },
+    { label: 'Log Out (Clear Login Data)', click: () => pick('logout') },
+    { label: 'Remove Service', click: () => pick('remove') },
+  ]).popup({ window: win, callback: () => setTimeout(() => pick(null), 150) });
+}));
+
+ipcMain.handle('service:clear', async (_e, id) => {
+  if (!/^[a-z0-9]+$/.test(String(id))) return false;
+  const ses = session.fromPartition(`persist:svc-${id}`);
+  await ses.clearStorageData();
+  await ses.clearCache();
+  return true;
+});
+
+ipcMain.on('unread', (_e, total, overlayDataUrl) => {
+  if (!win) return;
+  win.setTitle(total > 0 ? `(${total}) Unify` : 'Unify');
+  if (overlayDataUrl) {
+    win.setOverlayIcon(nativeImage.createFromDataURL(overlayDataUrl), total > 0 ? `${total} unread` : 'New messages');
+  } else {
+    win.setOverlayIcon(null, '');
+  }
+  if (tray) tray.setToolTip(total > 0 ? `Unify: ${total} unread` : 'Unify');
+  if (total > lastTotal && !win.isFocused()) win.flashFrame(true);
+  lastTotal = total;
+});
+
+ipcMain.on('show-window', showWindow);
+ipcMain.on('ram-report', () => showRamReport());
+
+ipcMain.on('theme', (_e, name) => {
+  if (!win) return;
+  const t = themeOf(name);
+  win.setBackgroundColor(t.bg);
+  try { win.setTitleBarOverlay(t.overlay); } catch { /* not supported on this OS */ }
+});
+
+// The app icon is drawn in the UI (canvas) and sent here.
+ipcMain.on('app-icon', (_e, dataUrl) => {
+  const img = nativeImage.createFromDataURL(dataUrl);
+  if (img.isEmpty() || !win) return;
+  win.setIcon(img);
+  if (tray) {
+    tray.setImage(img.resize({ width: 16, height: 16 }));
+    return;
+  }
+  tray = new Tray(img.resize({ width: 16, height: 16 }));
+  tray.setToolTip('Unify');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Open Unify', click: showWindow },
+    { label: 'Memory Usage…', click: () => { showWindow(); showRamReport(); } },
+    { type: 'separator' },
+    { label: 'Quit Unify', click: () => { quitting = true; app.quit(); } },
+  ]));
+  tray.on('click', showWindow);
+});
+
+/* ---------- start ---------- */
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', showWindow);
+  app.on('before-quit', () => { quitting = true; });
+  app.on('window-all-closed', () => app.quit());
+
+  app.whenReady().then(() => {
+    config = { ...DEFAULT_CONFIG, ...readJson('config.json', {}) };
+    config.services.forEach((s) => setupSession(s.id));
+    applyLoginItem();
+    buildAppMenu();
+    createWindow();
+
+    // Periodic RAM log for testing: UNIFY_DEBUG_MEM=1 npm start
+    if (process.env.UNIFY_DEBUG_MEM) {
+      setInterval(() => {
+        const snap = memorySnapshot();
+        const per = config.services.map((s) => `${s.name}=${serviceMB(s.id, snap) ?? 'asleep'}`).join(' ');
+        console.log(`[mem] total=${snap.totalMB}MB processes=${snap.count} ${per}`);
+      }, 5000);
+    }
+  });
+}

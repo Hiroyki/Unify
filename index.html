@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https: http: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Unify</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tiles.css">
+  <link rel="stylesheet" href="palette.css">
+</head>
+<body>
+  <header id="titlebar">
+    <div class="tb-brand"><div class="tb-logo" id="tb-logo"></div></div>
+    <div id="tb-title">Unify</div>
+  </header>
+
+  <aside id="sidebar">
+    <div id="services"></div>
+    <button id="add-btn" class="side-btn" title="Add service (Ctrl+N)" aria-label="Add service">
+      <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>
+    </button>
+    <div class="spacer"></div>
+    <button id="theme-btn" class="side-btn" title="Switch to white mode (Ctrl+Shift+L)" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    </button>
+    <button id="dnd-btn" class="side-btn" title="Do Not Disturb (Ctrl+Shift+M)" aria-label="Do Not Disturb"></button>
+  </aside>
+
+  <main id="views">
+    <section id="empty">
+      <div class="glow" aria-hidden="true"><i></i><i></i><i></i><div class="spot" id="spot"></div></div>
+
+      <div class="welcome">
+        <div class="top">
+          <div class="hero">
+            <p class="eyebrow"><span id="greeting">Hello</span> <span class="wave">👋</span></p>
+            <h1><span class="w split">Welcome</span><br><span class="w split">to</span> <span class="w"><span class="grad">Unify.</span></span></h1>
+            <p class="rotline">One window for <span class="rotator" id="rotator"></span></p>
+            <p class="lede">
+              Stop juggling tabs. Your chats, email, and team conversations finally
+              live together in <span class="hl">one light, tidy place.</span>
+            </p>
+            <div class="cta">
+              <button id="empty-add" class="primary">Add a service</button>
+              <span class="cta-note">or press <kbd>Ctrl</kbd> <kbd>N</kbd></span>
+            </div>
+            <p class="section-label">Quick start</p>
+            <div id="quick" class="quick"></div>
+          </div>
+
+          <div class="orbit" id="orbit" aria-hidden="true">
+            <div class="orbit-inner">
+              <div class="ring r1"></div>
+              <div class="ring r2"></div>
+              <div class="spin s1" id="spin1"></div>
+              <div class="spin s2" id="spin2"></div>
+              <div class="core"><div class="empty-logo"></div></div>
+            </div>
+            <div class="notif" id="notif"></div>
+          </div>
+        </div>
+
+        <!-- Four small live illustrations of how Unify works -->
+        <div class="tiles">
+          <figure class="tile">
+            <div class="t-visual t-switch" aria-hidden="true">
+              <div class="sw-row">
+                <span class="sw-sel"></span>
+                <i data-app="WhatsApp"></i><i data-app="Slack"></i><i data-app="Discord"></i><i data-app="Gmail"></i><i data-app="Telegram"></i>
+              </div>
+              <div class="sw-keys"><kbd>Ctrl</kbd><span class="sw-num"><b><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></b></span></div>
+            </div>
+            <figcaption><b>Switch in a keystroke.</b> Every service is one shortcut away.</figcaption>
+          </figure>
+
+          <figure class="tile">
+            <div class="t-visual t-sleep" aria-hidden="true">
+              <div class="sl-row"><i data-app="WhatsApp"></i><span class="sl-bar"><span></span></span></div>
+              <div class="sl-row idle"><i data-app="Discord"></i><span class="sl-bar"><span></span></span><em>z</em></div>
+              <div class="sl-row"><i data-app="Slack"></i><span class="sl-bar"><span></span></span></div>
+              <div class="sl-row idle late"><i data-app="Instagram"></i><span class="sl-bar"><span></span></span><em>z</em></div>
+            </div>
+            <figcaption><b>Sleeps when idle.</b> Unused services hand their memory back.</figcaption>
+          </figure>
+
+          <figure class="tile">
+            <div class="t-visual t-accounts" aria-hidden="true">
+              <div class="acc acc-a"><i data-app="WhatsApp"></i><span><b>WhatsApp</b>Personal</span></div>
+              <div class="acc acc-b"><i data-app="WhatsApp"></i><span><b>WhatsApp</b>Work</span></div>
+            </div>
+            <figcaption><b>Every account.</b> Personal and work, each signed in on its own.</figcaption>
+          </figure>
+
+          <figure class="tile">
+            <div class="t-visual t-dnd" aria-hidden="true">
+              <div class="dn-stack"><span></span><span></span><span></span></div>
+              <div class="dn-toggle">
+                <svg viewBox="0 0 24 24"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z"/></svg>
+                <span class="dn-label">Do Not Disturb</span>
+                <span class="dn-track"><span class="dn-knob"></span></span>
+              </div>
+            </div>
+            <figcaption><b>Quiet on demand.</b> One switch silences everything.</figcaption>
+          </figure>
+        </div>
+
+        <div class="marquee">
+          <span class="section-label">Works with</span>
+          <div class="marquee-track"><div class="marquee-row" id="marquee"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden">
+    <form id="svc-form" class="modal-card" autocomplete="off">
+      <h2 id="modal-title">Add a service</h2>
+      <div id="preset-area">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="f-search" placeholder="Search services" spellcheck="false">
+          <kbd>Enter</kbd>
+        </div>
+        <div id="presets"></div>
+        <p id="no-results" class="muted-text hidden">No match. Add it yourself below.</p>
+        <div class="divider"><span>or add your own</span></div>
+      </div>
+      <label>Name
+        <input id="f-name" required maxlength="40" placeholder="e.g. Work WhatsApp">
+      </label>
+      <label>URL
+        <input id="f-url" required placeholder="https://web.whatsapp.com">
+      </label>
+      <label class="row">Icon color
+        <input id="f-color" type="color" value="#007aff">
+      </label>
+      <div class="actions">
+        <button type="button" id="f-cancel" class="plain">Cancel</button>
+        <button type="submit" class="primary" id="f-submit">Add</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="palette" class="palette hidden" role="dialog" aria-label="Command palette">
+    <div class="pal-card">
+      <div class="pal-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="pal-input" placeholder="Jump to a service, add one, or run a command" spellcheck="false" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="pal-list" class="pal-list" role="listbox"></div>
+      <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Ctrl</kbd><kbd>K</kbd> toggle</span></div>
+    </div>
+  </div>
+
+  <script src="logo.js"></script>
+  <script src="renderer.js"></script>
+  <script src="palette.js"></script>
+</body>
+</html>
