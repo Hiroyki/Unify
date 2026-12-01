@@ -17,6 +17,7 @@ Bring chats, social inboxes, email, work tools, AI assistants, and music togethe
 [![Windows](https://img.shields.io/badge/Windows-available-0078d4?style=flat-square&logo=windows11&logoColor=white)](#download)
 [![macOS](https://img.shields.io/badge/macOS-coming_soon-555?style=flat-square&logo=apple&logoColor=white)](#download)
 [![Linux](https://img.shields.io/badge/Linux-coming_soon-555?style=flat-square&logo=linux&logoColor=white)](#download)
+[![CI](https://img.shields.io/github/actions/workflow/status/Hiroyki/Unify/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Hiroyki/Unify/actions/workflows/ci.yml)
 [![Stars](https://img.shields.io/github/stars/Hiroyki/Unify?style=flat-square&color=ffc94a&labelColor=1a1922)](https://github.com/Hiroyki/Unify/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Hiroyki/Unify?style=flat-square&color=ff7a6b&labelColor=1a1922)](https://github.com/Hiroyki/Unify/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-b69cff?style=flat-square&labelColor=1a1922)](CONTRIBUTING.md)
