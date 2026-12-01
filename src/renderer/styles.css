@@ -121,6 +121,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   -webkit-app-region: drag;
 }
 .tb-brand { width: 68px; flex: none; display: grid; place-items: center; }
+/* macOS: the traffic lights sit at the left, so the bar needs no room on the right
+   and the brand mark (which would collide with them) is left to the Dock. */
+.mac #titlebar { padding: 0 16px 0 80px; }
+.mac .tb-brand { display: none; }
 .tb-logo { width: 22px; height: 22px; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-icon); }
 .tb-logo svg { display: block; width: 100%; height: 100%; }
 #tb-title {

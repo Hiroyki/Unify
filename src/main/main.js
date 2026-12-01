@@ -1,7 +1,7 @@
 'use strict';
 const {
   app, BrowserWindow, ipcMain, Menu, Tray, shell, session, nativeImage, clipboard, screen, dialog,
-  webContents,
+  webContents, systemPreferences,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -31,7 +31,8 @@ app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess
 // Present a plain Chrome user agent instead.
 const UA = app.userAgentFallback.replace(/\s(Electron|unify)\/\S+/gi, '');
 app.userAgentFallback = UA;
-app.setAppUserModelId('com.unify.app');
+const isMac = process.platform === 'darwin';
+if (process.platform === 'win32') app.setAppUserModelId('com.unify.app');
 
 let win = null;
 let tray = null;
@@ -39,16 +40,20 @@ let quitting = false;
 let lastTotal = 0;
 const DEFAULT_CONFIG = { services: [], activeId: null, dnd: false, hibernateMinutes: 10, theme: 'dark' };
 
-// Started by Windows at login: stay in the tray instead of popping a window up.
-const startHidden = process.argv.includes('--hidden');
+// Started at login: stay in the tray (Windows) or the Dock (macOS) instead of popping a window up.
+const startHidden = process.argv.includes('--hidden')
+  || (isMac && app.getLoginItemSettings().wasOpenedAtLogin);
 
-// Start with Windows (installed app only; on by default, switchable from the menu).
+// Start at login (installed app only; on by default, switchable from the menu).
 function applyLoginItem() {
   if (!app.isPackaged) return;
-  app.setLoginItemSettings({ openAtLogin: config.openAtLogin !== false, args: ['--hidden'] });
+  const openAtLogin = config.openAtLogin !== false;
+  if (isMac) app.setLoginItemSettings({ openAtLogin });
+  else app.setLoginItemSettings({ openAtLogin, args: ['--hidden'] });
 }
 
-// Title-bar colours per theme (the Windows min/max/close buttons are drawn by the OS).
+// Title-bar colours per theme (the Windows min/max/close buttons are drawn by the OS;
+// on macOS the traffic lights sit at the left of the page-drawn title bar).
 const THEMES = {
   dark: { bg: '#000000', overlay: { color: '#000000', symbolColor: '#f5f5f7', height: 40 } },
   light: { bg: '#ffffff', overlay: { color: '#ffffff', symbolColor: '#1d1d1f', height: 40 } },
@@ -136,7 +141,14 @@ function setupSession(id) {
   const ses = session.fromPartition(`persist:svc-${id}`);
   ses.setUserAgent(UA);
   // Grant permission requests (mic/camera for calls, notifications, etc.).
-  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(true));
+  // macOS also needs the user's OK for Unify itself to use the mic / camera (asked once).
+  ses.setPermissionRequestHandler((_wc, perm, cb, details) => {
+    if (!isMac || perm !== 'media') return cb(true);
+    const types = (details && details.mediaTypes) || [];
+    Promise.all(types.filter((t) => t === 'audio' || t === 'video')
+      .map((t) => systemPreferences.askForMediaAccess(t === 'audio' ? 'microphone' : 'camera')))
+      .then((ok) => cb(ok.every(Boolean)), () => cb(false));
+  });
   // Notifications are checked every time: off when the service is muted or Do Not Disturb is on.
   ses.setPermissionCheckHandler((_wc, perm) => (perm === 'notifications' ? notificationsAllowed(id) : true));
 }
@@ -167,8 +179,40 @@ async function syncExtensions(svc) {
 const AD_DEFAULT_HOST = /(^|\.)youtube\.com$/i;
 const wantsAdblock = (svc) => (svc.adblock === undefined ? AD_DEFAULT_HOST.test(hostOf(svc.url)) : !!svc.adblock);
 const AD_CACHE_DAYS = 3;
-const adPreloads = new Map(); // service id -> registered preload id
+const adPreloads = new Map(); // service id -> registered preload ids
 let blockerPromise = null;
+let blocker = null; // set once the engine is loaded (the sync scriptlet request can't wait)
+
+// Cosmetic rules (scriptlets and element-hiding CSS) for one page or frame.
+function cosmeticsFor(e, url, opts) {
+  const { parse } = require('tldts-experimental');
+  const { hostname, domain } = parse(url);
+  return blocker.getCosmeticsFilters({
+    url,
+    hostname: hostname || '',
+    domain: domain || '',
+    getExtendedRules: false,
+    callerContext: { frameId: e.frameId, processId: e.processId },
+    ...opts,
+  });
+}
+
+// Scriptlets, asked for synchronously by adblock-preload.js at document start so they run
+// before the page's own scripts (YouTube ads are removed this way).
+ipcMain.on('adblock:scriptlets', (e, url) => {
+  e.returnValue = [];
+  if (!blocker || !/^https?:/i.test(String(url))) return;
+  try {
+    const { active, scripts } = cosmeticsFor(e, url, {
+      getBaseRules: false, getInjectionRules: true, getRulesFromHostname: true, getRulesFromDOM: false,
+    });
+    if (active !== false) e.returnValue = scripts;
+    // Ad-block log for testing: UNIFY_DEBUG_ADBLOCK=1 npm start
+    if (process.env.UNIFY_DEBUG_ADBLOCK) console.log(`[adblock] ${scripts.length} scriptlets at document start: ${url.slice(0, 80)}`);
+  } catch (err) {
+    console.error('Ad blocker scriptlets failed for', url, err);
+  }
+});
 
 // The filter engine is built once, cached on disk and refreshed every few days.
 function getBlocker() {
@@ -185,10 +229,27 @@ function getBlocker() {
     try { fs.writeFileSync(cache, blocker.serialize()); } catch { /* cache is optional */ }
     return blocker;
   })();
-  blockerPromise.then((blocker) => {
-    // Cosmetic filtering (hiding ad elements) talks to the main process over these channels.
-    ipcMain.handle('@ghostery/adblocker/inject-cosmetic-filters', (e, url, msg) => blocker.onInjectCosmeticFilters(e, url, msg));
-    ipcMain.handle('@ghostery/adblocker/is-mutation-observer-enabled', (e) => blocker.onIsMutationObserverEnabled(e));
+  blockerPromise.then((b) => {
+    blocker = b;
+    if (process.env.UNIFY_DEBUG_ADBLOCK) {
+      b.on('request-blocked', (r) => console.log(`[adblock] blocked ${r.url.slice(0, 100)}`));
+    }
+    // Element hiding: Ghostery's preload asks over these channels on load and as the page
+    // changes. Scriptlets are left out here because adblock-preload.js already ran them.
+    ipcMain.handle('@ghostery/adblocker/inject-cosmetic-filters', (e, url, msg) => {
+      const first = msg === undefined;
+      const { active, styles } = cosmeticsFor(e, url, {
+        classes: msg && msg.classes,
+        hrefs: msg && msg.hrefs,
+        ids: msg && msg.ids,
+        getBaseRules: first,
+        getInjectionRules: false,
+        getRulesFromHostname: first,
+        getRulesFromDOM: !first,
+      });
+      if (active !== false && styles.length) e.sender.insertCSS(styles, { cssOrigin: 'user' });
+    });
+    ipcMain.handle('@ghostery/adblocker/is-mutation-observer-enabled', (e) => b.onIsMutationObserverEnabled(e));
   }, () => { blockerPromise = null; }); // offline: try again next time
   return blockerPromise;
 }
@@ -197,15 +258,17 @@ async function syncAdblock(svc) {
   const ses = session.fromPartition(`persist:svc-${svc.id}`);
   const on = adPreloads.has(svc.id);
   if (wantsAdblock(svc) && !on) {
-    const blocker = await getBlocker();
-    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (d, cb) => blocker.onBeforeRequest(d, cb));
-    ses.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (d, cb) => blocker.onHeadersReceived(d, cb));
-    const filePath = require.resolve('@ghostery/adblocker-electron-preload');
-    adPreloads.set(svc.id, ses.registerPreloadScript({ type: 'frame', filePath }));
+    const b = await getBlocker();
+    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (d, cb) => b.onBeforeRequest(d, cb));
+    ses.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (d, cb) => b.onHeadersReceived(d, cb));
+    adPreloads.set(svc.id, [
+      ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'adblock-preload.js') }),
+      ses.registerPreloadScript({ type: 'frame', filePath: require.resolve('@ghostery/adblocker-electron-preload') }),
+    ]);
   } else if (!wantsAdblock(svc) && on) {
     ses.webRequest.onBeforeRequest(null);
     ses.webRequest.onHeadersReceived(null);
-    ses.unregisterPreloadScript(adPreloads.get(svc.id));
+    adPreloads.get(svc.id).forEach((pid) => ses.unregisterPreloadScript(pid));
     adPreloads.delete(svc.id);
   }
 }
@@ -244,9 +307,12 @@ function createWindow() {
     minHeight: 480,
     title: 'Unify',
     backgroundColor: themeOf(config.theme).bg,
-    // macOS-style title bar drawn by the page; Windows keeps its min/max/close buttons.
+    // macOS-style title bar drawn by the page; Windows keeps its min/max/close buttons,
+    // macOS keeps its traffic lights, centred in the 40px bar.
     titleBarStyle: 'hidden',
-    titleBarOverlay: themeOf(config.theme).overlay,
+    ...(isMac
+      ? { trafficLightPosition: { x: 14, y: 13 } }
+      : { titleBarOverlay: themeOf(config.theme).overlay }),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -280,7 +346,8 @@ function createWindow() {
   win.on('focus', () => win.flashFrame(false));
   win.on('close', (e) => {
     writeJson('window.json', { ...win.getNormalBounds(), maximized: win.isMaximized() });
-    if (!quitting && tray) {
+    // Closing keeps Unify running (tray on Windows/Linux, Dock on macOS) so notifications keep coming.
+    if (!quitting && (tray || isMac)) {
       e.preventDefault();
       win.hide();
     }
@@ -426,10 +493,12 @@ function lockDown(contents) {
 /* ---------- menu & keyboard shortcuts ---------- */
 function buildAppMenu() {
   const send = (...args) => win && win.webContents.send('cmd', ...args);
+  const loginLabel = isMac ? 'Open at Login' : 'Start with Windows';
   const template = [
     {
       label: 'Unify',
       submenu: [
+        ...(isMac ? [{ role: 'about', label: 'About Unify' }, { type: 'separator' }] : []),
         { label: 'Command Palette…', accelerator: 'CmdOrCtrl+K', click: () => send('palette') },
         { label: 'Add Service', accelerator: 'CmdOrCtrl+N', click: () => send('add') },
         { label: 'Reload Service', accelerator: 'CmdOrCtrl+R', click: () => send('reload') },
@@ -446,7 +515,7 @@ function buildAppMenu() {
         },
         { label: 'Memory Usage…', accelerator: 'CmdOrCtrl+Shift+U', click: showRamReport },
         {
-          label: app.isPackaged ? 'Start with Windows' : 'Start with Windows (installed app only)',
+          label: app.isPackaged ? loginLabel : `${loginLabel} (installed app only)`,
           type: 'checkbox',
           enabled: app.isPackaged,
           checked: app.isPackaged && config.openAtLogin !== false,
@@ -454,8 +523,14 @@ function buildAppMenu() {
         },
         { type: 'separator' },
         { label: 'Reload Unify', accelerator: 'CmdOrCtrl+Shift+R', click: () => win && win.reload() },
-        { label: 'Unify DevTools', accelerator: 'F12', click: () => win && win.webContents.toggleDevTools() },
+        { label: 'Unify DevTools', accelerator: isMac ? 'Alt+Cmd+I' : 'F12', click: () => win && win.webContents.toggleDevTools() },
         { type: 'separator' },
+        ...(isMac ? [
+          { role: 'hide', label: 'Hide Unify' },
+          { role: 'hideOthers' },
+          { role: 'unhide' },
+          { type: 'separator' },
+        ] : []),
         { label: 'Quit Unify', accelerator: 'CmdOrCtrl+Q', click: () => { quitting = true; app.quit(); } },
       ],
     },
@@ -469,6 +544,7 @@ function buildAppMenu() {
         { role: 'copy' },
         { role: 'paste' },
         { role: 'selectAll' },
+        ...(isMac ? [{ type: 'separator' }, { role: 'startSpeaking' }, { role: 'stopSpeaking' }] : []),
       ],
     },
     {
@@ -486,8 +562,9 @@ function buildAppMenu() {
     {
       label: 'Services',
       submenu: [
-        { label: 'Next Service', accelerator: 'CmdOrCtrl+Tab', click: () => send('next') },
-        { label: 'Previous Service', accelerator: 'CmdOrCtrl+Shift+Tab', click: () => send('prev') },
+        // Cmd+Tab belongs to the macOS app switcher, so cycling uses Ctrl+Tab everywhere.
+        { label: 'Next Service', accelerator: 'Ctrl+Tab', click: () => send('next') },
+        { label: 'Previous Service', accelerator: 'Ctrl+Shift+Tab', click: () => send('prev') },
         { type: 'separator' },
         ...Array.from({ length: 9 }, (_, i) => ({
           label: `Service ${i + 1}`,
@@ -496,6 +573,17 @@ function buildAppMenu() {
         })),
       ],
     },
+    ...(isMac ? [{
+      role: 'windowMenu',
+      submenu: [
+        { role: 'minimize' },
+        { role: 'zoom' },
+        { type: 'separator' },
+        { label: 'Close Window', accelerator: 'Cmd+W', click: () => win && win.close() },
+        { type: 'separator' },
+        { role: 'front' },
+      ],
+    }] : []),
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -574,13 +662,23 @@ ipcMain.handle('service:clear', async (_e, id) => {
 ipcMain.on('unread', (_e, total, overlayDataUrl) => {
   if (!win) return;
   win.setTitle(total > 0 ? `(${total}) Unify` : 'Unify');
-  if (overlayDataUrl) {
-    win.setOverlayIcon(nativeImage.createFromDataURL(overlayDataUrl), total > 0 ? `${total} unread` : 'New messages');
+  if (isMac) {
+    // Red Dock badge: the count, or a dot when a service only signals "something new".
+    app.dock.setBadge(total > 0 ? String(total) : overlayDataUrl ? '•' : '');
+  } else if (process.platform === 'win32') {
+    if (overlayDataUrl) {
+      win.setOverlayIcon(nativeImage.createFromDataURL(overlayDataUrl), total > 0 ? `${total} unread` : 'New messages');
+    } else {
+      win.setOverlayIcon(null, '');
+    }
   } else {
-    win.setOverlayIcon(null, '');
+    app.setBadgeCount(total); // Unity launchers
   }
   if (tray) tray.setToolTip(total > 0 ? `Unify: ${total} unread` : 'Unify');
-  if (total > lastTotal && !win.isFocused()) win.flashFrame(true);
+  if (total > lastTotal && !win.isFocused()) {
+    if (isMac) app.dock.bounce('informational');
+    else win.flashFrame(true);
+  }
   lastTotal = total;
 });
 
@@ -598,6 +696,12 @@ ipcMain.on('theme', (_e, name) => {
 ipcMain.on('app-icon', (_e, dataUrl) => {
   const img = nativeImage.createFromDataURL(dataUrl);
   if (img.isEmpty() || !win) return;
+  // macOS: the installed app uses its bundled .icns and lives in the Dock (no menu-bar icon).
+  // When run from source, show the drawn logo in the Dock instead of Electron's.
+  if (isMac) {
+    if (!app.isPackaged) app.dock.setIcon(img);
+    return;
+  }
   win.setIcon(img);
   if (tray) {
     tray.setImage(img.resize({ width: 16, height: 16 }));
@@ -621,6 +725,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', showWindow);
   app.on('before-quit', () => { quitting = true; });
   app.on('window-all-closed', () => app.quit());
+  // macOS: clicking the Dock icon brings the hidden window back.
+  app.on('activate', showWindow);
 
   app.whenReady().then(() => {
     config = { ...DEFAULT_CONFIG, ...readJson('config.json', {}) };
@@ -628,6 +734,13 @@ if (!app.requestSingleInstanceLock()) {
     syncAllExtensions();
     applyLoginItem();
     buildAppMenu();
+    if (isMac) {
+      app.dock.setMenu(Menu.buildFromTemplate([
+        { label: 'Command Palette…', click: () => { showWindow(); win.webContents.send('cmd', 'palette'); } },
+        { label: 'Add Service', click: () => { showWindow(); win.webContents.send('cmd', 'add'); } },
+        { label: 'Memory Usage…', click: () => { showWindow(); showRamReport(); } },
+      ]));
+    }
     createWindow();
 
     // Periodic RAM log for testing: UNIFY_DEBUG_MEM=1 npm start

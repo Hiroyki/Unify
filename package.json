@@ -1,7 +1,7 @@
 {
   "name": "unify",
   "productName": "Unify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Every chat app. One calm window. WhatsApp, Telegram, Discord, Slack, Gmail, ChatGPT, Spotify and more in one desktop app.",
   "author": "Hiroyki",
   "license": "MIT",
@@ -36,7 +36,7 @@
     "check": "node scripts/check.js",
     "icon": "electron scripts/make-icon.js",
     "dist": "npm run icon && electron-builder --win nsis",
-    "dist:mac": "electron-builder --mac",
+    "dist:mac": "electron-builder --mac && node -e \"for (const d of ['dist/mac', 'dist/mac-arm64', 'dist/mac-universal']) require('fs').rmSync(d, { recursive: true, force: true })\"",
     "dist:linux": "electron-builder --linux"
   },
   "devDependencies": {
@@ -74,12 +74,29 @@
         {
           "target": "dmg",
           "arch": [
-            "x64",
-            "arm64"
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
           ]
         }
       ],
-      "category": "public.app-category.productivity"
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "artifactName": "Unify-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Services like WhatsApp, Meet, Teams and Discord use the microphone for calls.",
+        "NSCameraUsageDescription": "Services like WhatsApp, Meet, Teams and Discord use the camera for video calls."
+      }
     },
     "linux": {
       "target": [
@@ -111,9 +128,30 @@
       "shortcutName": "Unify",
       "runAfterFinish": true,
       "artifactName": "Unify-Setup-${version}.exe"
+    },
+    "dmg": {
+      "artifactName": "Unify-${version}-${arch}.dmg",
+      "title": "Unify ${version}",
+      "contents": [
+        {
+          "x": 140,
+          "y": 200
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
     }
   },
   "dependencies": {
-    "@ghostery/adblocker-electron": "^2.20.3"
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "tldts-experimental": "^7.6.4"
   }
 }

@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('unify', {
+  platform: process.platform,
   loadConfig: () => ipcRenderer.invoke('config:load'),
   saveConfig: (cfg) => ipcRenderer.send('config:save', cfg),
   serviceMenu: (info) => ipcRenderer.invoke('service:menu', info),
