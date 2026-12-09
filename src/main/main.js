@@ -1,7 +1,7 @@
 'use strict';
 const {
   app, BrowserWindow, ipcMain, Menu, Tray, shell, session, nativeImage, clipboard, screen, dialog,
-  webContents, systemPreferences,
+  webContents, systemPreferences, desktopCapturer,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -121,11 +121,43 @@ function writeJson(name, data) {
   try {
     fs.mkdirSync(app.getPath('userData'), { recursive: true });
     const tmp = dataFile(name + '.tmp');
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    // fsync before the rename: after a power cut or a forced shutdown the file is either the
+    // old or the new version, never empty (an empty config.json would lose every service).
+    const fd = fs.openSync(tmp, 'w');
+    try {
+      fs.writeSync(fd, JSON.stringify(data, null, 2));
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
     fs.renameSync(tmp, dataFile(name));
   } catch (err) {
     console.error('Failed to save', name, err);
   }
+}
+
+// The service list links each service to its login data (persist:svc-<id>). Losing it would
+// look like being logged out of everything, so a copy of the last good one is kept.
+const validConfig = (c) => !!c && typeof c === 'object' && !Array.isArray(c) && Array.isArray(c.services);
+function loadConfigFile() {
+  const fix = (c) => ({
+    ...c,
+    services: c.services.filter((s) => s && typeof s.id === 'string' && /^[a-z0-9]+$/.test(s.id) && typeof s.url === 'string'),
+  });
+  const main = readJson('config.json', null);
+  if (validConfig(main)) {
+    writeJson('config.backup.json', main);
+    return fix(main);
+  }
+  const backup = readJson('config.backup.json', null);
+  if (fs.existsSync(dataFile('config.json'))) {
+    try { fs.copyFileSync(dataFile('config.json'), dataFile('config.broken.json')); } catch { /* best effort */ }
+  }
+  if (validConfig(backup)) {
+    console.error('config.json was unreadable: restored the service list from config.backup.json');
+    return fix(backup);
+  }
+  return {};
 }
 
 /* ---------- keeping logins safe ---------- */
@@ -163,6 +195,9 @@ function setupSession(id) {
   // Grant permission requests (mic/camera for calls, notifications, etc.).
   // macOS also needs the user's OK for Unify itself to use the mic / camera (asked once).
   ses.setPermissionRequestHandler((_wc, perm, cb, details) => {
+    // Links to other apps (tg:, zoommtg:, mailto: …) only for known, harmless protocols:
+    // never file:, ms-msdt:, search-ms: and the like.
+    if (perm === 'openExternal') return cb(isSafeExternal(details && details.externalURL));
     if (!isMac || perm !== 'media') return cb(true);
     const types = (details && details.mediaTypes) || [];
     Promise.all(types.filter((t) => t === 'audio' || t === 'video')
@@ -171,6 +206,45 @@ function setupSession(id) {
   });
   // Notifications are checked every time: off when the service is muted or Do Not Disturb is on.
   ses.setPermissionCheckHandler((_wc, perm) => (perm === 'notifications' ? notificationsAllowed(id) : true));
+  // Screen sharing in calls (Meet, Teams, Discord, Slack, WhatsApp): Electron refuses
+  // getDisplayMedia unless the app picks what to share, so ask which screen or window.
+  ses.setDisplayMediaRequestHandler(pickScreenToShare, { useSystemPicker: true });
+}
+
+const SAFE_EXTERNAL = new Set(['http:', 'https:', 'mailto:', 'tel:', 'sms:', 'facetime:', 'facetime-audio:',
+  'zoommtg:', 'zoomus:', 'msteams:', 'slack:', 'discord:', 'tg:', 'whatsapp:', 'spotify:', 'skype:',
+  'webex:', 'notion:', 'figma:', 'linear:']);
+const isSafeExternal = (url) => { try { return SAFE_EXTERNAL.has(new URL(url).protocol); } catch { return false; } };
+
+async function pickScreenToShare(request, callback) {
+  let done = false;
+  const finish = (streams) => { if (!done) { done = true; callback(streams); } };
+  try {
+    const sources = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } });
+    const own = win && win.getMediaSourceId();
+    const screens = sources.filter((s) => s.id.startsWith('screen:'));
+    const windows = sources.filter((s) => !s.id.startsWith('screen:') && s.id !== own && s.name);
+    if (!screens.length && !windows.length) return finish(null);
+    const share = (source) => finish({
+      video: source,
+      ...(request.audioRequested && process.platform === 'win32' ? { audio: 'loopback' } : {}),
+    });
+    const items = [
+      { label: 'Share your screen', enabled: false },
+      ...screens.map((s, i) => ({ label: screens.length > 1 ? `Entire Screen ${i + 1}` : 'Entire Screen', click: () => share(s) })),
+    ];
+    if (windows.length) {
+      items.push({ type: 'separator' }, { label: 'Window', enabled: false });
+      windows.slice(0, 25).forEach((s) => items.push({ label: s.name.length > 60 ? `${s.name.slice(0, 57)}…` : s.name, click: () => share(s) }));
+    }
+    items.push({ type: 'separator' }, { label: 'Cancel', click: () => finish(null) });
+    const host = request.frame && webContents.fromFrame(request.frame);
+    const owner = (host && (BrowserWindow.fromWebContents(host) || (host.hostWebContents && BrowserWindow.fromWebContents(host.hostWebContents)))) || win;
+    Menu.buildFromTemplate(items).popup({ window: owner || undefined, callback: () => setTimeout(() => finish(null), 150) });
+  } catch (err) {
+    console.error('Screen sharing failed', err);
+    finish(null);
+  }
 }
 
 /* ---------- extensions ---------- */
@@ -376,7 +450,9 @@ function createWindow() {
   win.on('close', (e) => {
     writeJson('window.json', { ...win.getNormalBounds(), maximized: win.isMaximized() });
     // Closing keeps Unify running (tray on Windows/Linux, Dock on macOS) so notifications keep coming.
-    if (!quitting && (tray || isMac)) {
+    // A close sent to the hidden window comes from outside (the installer closing Unify to
+    // update it, taskkill): quit properly then, so logins and chats are saved to disk.
+    if (!quitting && (tray || isMac) && win.isVisible()) {
       e.preventDefault();
       win.hide();
     }
@@ -770,7 +846,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('activate', showWindow);
 
   app.whenReady().then(() => {
-    config = { ...DEFAULT_CONFIG, ...readJson('config.json', {}) };
+    config = { ...DEFAULT_CONFIG, ...loadConfigFile() };
     config.services.forEach((s) => setupSession(s.id));
     syncAllExtensions();
     applyLoginItem();

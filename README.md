@@ -14,11 +14,11 @@
 
 ### Your chats, inboxes, work tools, AI assistants, and music—without the tab hunt.
 
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.4.exe"><img src="https://img.shields.io/badge/Download_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Download Unify for Windows"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.5.exe"><img src="https://img.shields.io/badge/Download_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Download Unify for Windows"></a>
 &nbsp;
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.4-arm64.dmg"><img src="https://img.shields.io/badge/Download_for_Mac_(Apple_silicon)-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Download Unify for Mac with Apple silicon"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.5-arm64.dmg"><img src="https://img.shields.io/badge/Download_for_Mac_(Apple_silicon)-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Download Unify for Mac with Apple silicon"></a>
 &nbsp;
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.4-x64.dmg"><img src="https://img.shields.io/badge/Mac_(Intel)-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Download Unify for Intel Mac"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.5-x64.dmg"><img src="https://img.shields.io/badge/Mac_(Intel)-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Download Unify for Intel Mac"></a>
 &nbsp;
 <a href="#build-from-source"><img src="https://img.shields.io/badge/Build_from_source-171b22?style=for-the-badge&logo=github&logoColor=white" height="46" alt="Build Unify from source"></a>
 
@@ -115,8 +115,8 @@ Your day should not be a row of 30 tabs. Unify gives the web apps you already us
 
 | Platform | Availability | Package |
 | --- | --- | --- |
-| 🪟 **Windows 10/11** | **Available now** | [Download `Unify-Setup-0.1.4.exe`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.4.exe) |
-| 🍎 **macOS 12+** | **Available now** | [Apple silicon `Unify-0.1.4-arm64.dmg`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.4-arm64.dmg) · [Intel `Unify-0.1.4-x64.dmg`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.4-x64.dmg) |
+| 🪟 **Windows 10/11** | **Available now** | [Download `Unify-Setup-0.1.5.exe`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.5.exe) |
+| 🍎 **macOS 12+** | **Available now** | [Apple silicon `Unify-0.1.5-arm64.dmg`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.5-arm64.dmg) · [Intel `Unify-0.1.5-x64.dmg`](https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.5-x64.dmg) |
 | 🐧 **Linux** | Packaging configured; release coming soon | AppImage and `.deb` for x64 and arm64 |
 
 On a Mac, open the DMG and drag Unify to Applications; not sure which one? Apple menu → About This Mac shows "Apple M…" (Apple silicon) or "Intel". The Windows setup wizard lets you choose an installation folder and create Desktop and Start Menu shortcuts. Older builds and release notes are on the [Releases page](https://github.com/Hiroyki/Unify/releases).
@@ -255,9 +255,9 @@ Unify is available under the [MIT License](LICENSE). Product and service names a
 
 ### One window is enough.
 
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.4.exe"><img src="https://img.shields.io/badge/Get_Unify_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Get Unify for Windows"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-Setup-0.1.5.exe"><img src="https://img.shields.io/badge/Get_Unify_for_Windows-1769e0?style=for-the-badge&logo=windows11&logoColor=white" height="46" alt="Get Unify for Windows"></a>
 &nbsp;
-<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.4-arm64.dmg"><img src="https://img.shields.io/badge/Get_Unify_for_Mac-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Get Unify for Mac"></a>
+<a href="https://github.com/Hiroyki/Unify/releases/latest/download/Unify-0.1.5-arm64.dmg"><img src="https://img.shields.io/badge/Get_Unify_for_Mac-171b22?style=for-the-badge&logo=apple&logoColor=white" height="46" alt="Get Unify for Mac"></a>
 
 <br><br>
 

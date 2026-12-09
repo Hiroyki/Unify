@@ -524,6 +524,9 @@ function setActive(id) {
   const prev = views.get(config.activeId);
   if (prev) prev.lastActive = Date.now();
   config.activeId = id;
+  // Save first: the main process then attaches a new service's extensions (WAIncognito,
+  // ad blocker) before wake() asks whether they are ready.
+  persist();
   wake(id);
   for (const [vid, st] of views) st.wrap.classList.toggle('active', vid === id);
   document.querySelectorAll('.svc').forEach((el) => el.classList.toggle('active', el.dataset.id === id));
@@ -531,7 +534,6 @@ function setActive(id) {
   st.lastActive = Date.now();
   setTimeout(() => st.wv && st.wv.focus(), 0);
   updateTitlebar();
-  persist();
 }
 
 function addService({ name, url, color }) {
@@ -764,7 +766,7 @@ function closeModal() {
   if (st && st.wv) st.wv.focus();
 }
 
-$('#svc-form').addEventListener('submit', (e) => {
+$('#svc-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const urlInput = $('#f-url');
   let url;
@@ -783,15 +785,18 @@ $('#svc-form').addEventListener('submit', (e) => {
     const st = views.get(editingId);
     const urlChanged = svc.url !== url;
     Object.assign(svc, { name, url, color });
-    if (urlChanged) {
-      svc.icon = null; // the old site's icon no longer fits
-      if (st && st.wv) st.wv.src = url;
-    }
+    if (urlChanged) svc.icon = null; // the old site's icon no longer fits
     persist();
     renderSidebar();
-  } else {
-    addService({ name, url, color });
+    closeModal();
+    if (urlChanged && st && st.wv) {
+      // The new site may need other extensions (WAIncognito, ad blocker): wait for them.
+      await Promise.race([window.unify.extensionsReady(svc.id), new Promise((r) => setTimeout(r, 10000))]).catch(() => {});
+      if (st.wv && svc.url === url) st.wv.src = url;
+    }
+    return;
   }
+  addService({ name, url, color });
   closeModal();
 });
 

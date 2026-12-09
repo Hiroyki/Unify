@@ -8,6 +8,15 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - Notarized macOS build.
 - Linux builds (AppImage and .deb).
 
+## [0.1.5] - 2026-12-09
+
+### Fixed
+- **Screen sharing in calls.** Sharing your screen in Google Meet, Teams, Discord, Slack or WhatsApp failed with "Not supported". Unify now asks which screen or window to share (on macOS 15+ the system picker), and on Windows can include the computer's sound.
+- **Newly added services opened without their extensions.** A service you just added (YouTube, YouTube Music, WhatsApp) loaded before its ad blocker or WAIncognito was attached, so YouTube showed ads until the next restart. The page now waits for them, also after you change a service's address.
+- **Service list lost after a power cut.** A crash or forced shutdown while saving could leave an empty settings file, so Unify started with no services and every login looked gone. Settings are now written safely, and a backup of the last good service list is restored automatically (logins are kept).
+- **Updating while Unify sits in the tray.** The installer closes the app to update it; a hidden Unify only hid itself again and was then force-killed. It now quits properly, saving logins and chats first.
+- Pages can only open other apps through known links (mail, phone, Zoom, Teams, Slack, Discord, Telegram, WhatsApp, Spotify and similar), never `file:` or Windows system protocols.
+
 ## [0.1.4] - 2026-12-09
 
 ### Fixed
@@ -70,6 +79,7 @@ First public release, for Windows 10 and 11 (x64).
 - Light and dark themes, system tray, and launch at login.
 - Windows installer with a choice of install folder.
 
-[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/Hiroyki/Unify/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.3
