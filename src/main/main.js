@@ -128,6 +128,16 @@ function writeJson(name, data) {
   }
 }
 
+/* ---------- keeping logins safe ---------- */
+// Chromium writes new cookies to disk about every 30 s. An installer that closes Unify to
+// update it (or a shutdown) could otherwise lose a login made just before. Flush every
+// service's cookies whenever the window is hidden or blurred, and before quitting.
+function flushCookies() {
+  const all = config.services.map((s) => session.fromPartition(`persist:svc-${s.id}`).cookies.flushStore().catch(() => {}));
+  return Promise.race([Promise.all(all), new Promise((r) => setTimeout(r, 3000))]);
+}
+let flushedForQuit = false;
+
 /* ---------- per-service sessions ---------- */
 const PARTITION_RE = /^persist:svc-([a-z0-9]+)$/;
 
@@ -361,6 +371,8 @@ function createWindow() {
   }
 
   win.on('focus', () => win.flashFrame(false));
+  win.on('blur', flushCookies);
+  win.on('hide', flushCookies);
   win.on('close', (e) => {
     writeJson('window.json', { ...win.getNormalBounds(), maximized: win.isMaximized() });
     // Closing keeps Unify running (tray on Windows/Linux, Dock on macOS) so notifications keep coming.
@@ -742,7 +754,17 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', showWindow);
-  app.on('before-quit', () => { quitting = true; });
+  app.on('before-quit', (e) => {
+    quitting = true;
+    if (flushedForQuit) return;
+    e.preventDefault();
+    flushedForQuit = true;
+    flushCookies().then(() => app.quit());
+  });
+  // Installers, shutdowns and `kill` end Unify with a signal: quit cleanly so logins are saved.
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => { quitting = true; app.quit(); });
+  // Windows log-off / shutdown.
+  app.on('session-end', () => { quitting = true; flushCookies(); });
   app.on('window-all-closed', () => app.quit());
   // macOS: clicking the Dock icon brings the hidden window back.
   app.on('activate', showWindow);

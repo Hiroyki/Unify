@@ -11,6 +11,7 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 ## [0.1.4] - 2026-12-09
 
 ### Fixed
+- **Logins lost after an update or restart.** Chromium saves new cookies to disk only every 30 seconds, so closing Unify (by the updater, a shutdown, or Quit) right after signing in could sign you out again. Unify now saves every service's cookies when its window loses focus or hides, and before it quits. Updating keeps all your services, logins and chat data: nothing is deleted.
 - **Telegram unread badges.** Telegram Web reports its unread count through the Badging API, not the page title, so Unify never showed a count for it. Unify now picks that count up for the sidebar, the taskbar overlay and the Dock.
 - **Wrong Telegram counts.** Telegram puts the open chat's name in the title, so a chat named "Team (2)" showed as 2 unread. A service's own badge count now wins over the title.
 - **macOS Dock badge overwritten.** A service calling `navigator.setAppBadge` (Telegram does) replaced Unify's total on the Dock and cleared it when that one service was read. Services can no longer set the app badge directly.

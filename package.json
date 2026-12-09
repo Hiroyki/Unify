@@ -127,7 +127,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Unify",
       "runAfterFinish": true,
-      "artifactName": "Unify-Setup-${version}.exe"
+      "artifactName": "Unify-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false
     },
     "dmg": {
       "artifactName": "Unify-${version}-${arch}.dmg",
