@@ -172,7 +172,8 @@ const WAI_DIR = path.join(__dirname, '..', 'extensions', 'waincognito').replace(
 const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
 const isWhatsApp = (svc) => hostOf(svc.url) === 'web.whatsapp.com';
 const wantsIncognito = (svc) => isWhatsApp(svc) && svc.waIncognito !== false;
-let extensionsReady = Promise.resolve();
+// Per service, so one slow filter-list download (YouTube) never holds up Telegram or WhatsApp.
+const svcReady = new Map(); // service id -> promise of its extensions / ad blocker being in place
 
 async function syncExtensions(svc) {
   const ses = session.fromPartition(`persist:svc-${svc.id}`);
@@ -238,7 +239,9 @@ function getBlocker() {
         return ElectronBlocker.deserialize(new Uint8Array(fs.readFileSync(cache)));
       }
     } catch { /* no cache or outdated format: download below */ }
-    const blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch);
+    // Time out a stalled download instead of leaving the YouTube service waiting forever.
+    const timedFetch = (url, opts) => fetch(url, { ...opts, signal: AbortSignal.timeout(30000) });
+    const blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(timedFetch);
     try { fs.writeFileSync(cache, blocker.serialize()); } catch { /* cache is optional */ }
     return blocker;
   })();
@@ -287,12 +290,13 @@ async function syncAdblock(svc) {
 }
 
 function syncAllExtensions() {
-  extensionsReady = extensionsReady
-    .then(() => Promise.all(config.services.flatMap((s) => [
+  for (const s of config.services) {
+    const prev = svcReady.get(s.id) || Promise.resolve();
+    svcReady.set(s.id, prev.then(() => Promise.all([
       syncExtensions(s).catch((err) => console.error('Extension load failed for', s.name, err)),
       syncAdblock(s).catch((err) => console.error('Ad blocker failed for', s.name, err)),
-    ])))
-    .then(() => {});
+    ])).then(() => {}));
+  }
 }
 
 /* ---------- window ---------- */
@@ -386,6 +390,9 @@ function createWindow() {
 }
 
 /* ---------- webview contents: popups & right-click ---------- */
+// Only web and mail links leave Unify: never file:, javascript: or other app protocols.
+const isWebLink = (url) => { try { return ['http:', 'https:', 'mailto:'].includes(new URL(url).protocol); } catch { return false; } };
+const openExternalSafe = (url) => { if (isWebLink(url)) shell.openExternal(url).catch(() => {}); };
 const AUTH_HOST = /(^|\.)(accounts\.google\.com|login\.microsoftonline\.com|login\.live\.com|appleid\.apple\.com|facebook\.com|slack\.com|discord\.com|github\.com)$/i;
 
 // Same locked-down settings as the services themselves.
@@ -453,9 +460,7 @@ function lockDown(contents) {
         };
       }
       // Every other link opens in the default browser.
-      if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'mailto:') {
-        shell.openExternal(url);
-      }
+      openExternalSafe(url);
     } catch { /* invalid URL: ignore */ }
     return { action: 'deny' };
   });
@@ -471,7 +476,7 @@ function lockDown(contents) {
     }
     if (p.linkURL) {
       items.push(
-        { label: 'Open Link in Browser', click: () => shell.openExternal(p.linkURL) },
+        { label: 'Open Link in Browser', enabled: isWebLink(p.linkURL), click: () => openExternalSafe(p.linkURL) },
         { label: 'Copy Link', click: () => clipboard.writeText(p.linkURL) },
         { type: 'separator' },
       );
@@ -499,7 +504,8 @@ function lockDown(contents) {
       { label: 'Forward', enabled: nav.canGoForward(), click: () => nav.goForward() },
       { label: 'Reload', click: () => contents.reload() },
     );
-    Menu.buildFromTemplate(items).popup({ window: win });
+    // Call and sign-in popups show the menu over their own window, services over the main one.
+    Menu.buildFromTemplate(items).popup({ window: BrowserWindow.fromWebContents(contents) || win });
   });
 }
 
@@ -564,7 +570,11 @@ function buildAppMenu() {
       label: 'View',
       submenu: [
         { label: 'Zoom In', accelerator: 'CmdOrCtrl+=', click: () => send('zoom', 1) },
+        // Ctrl and the "+" key (Shift+= on many layouts, or the numpad) zoom in too.
+        { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', visible: false, acceleratorWorksWhenHidden: true, click: () => send('zoom', 1) },
+        { label: 'Zoom In', accelerator: 'CmdOrCtrl+numadd', visible: false, acceleratorWorksWhenHidden: true, click: () => send('zoom', 1) },
         { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', click: () => send('zoom', -1) },
+        { label: 'Zoom Out', accelerator: 'CmdOrCtrl+numsub', visible: false, acceleratorWorksWhenHidden: true, click: () => send('zoom', -1) },
         { label: 'Actual Size', accelerator: 'CmdOrCtrl+0', click: () => send('zoom', 0) },
         { type: 'separator' },
         { label: 'Toggle Black / White Mode', accelerator: 'CmdOrCtrl+Shift+L', click: () => send('theme') },
@@ -602,13 +612,9 @@ function buildAppMenu() {
 }
 
 /* ---------- IPC from the UI ---------- */
-// Wait for extensions so the first WhatsApp page load already has them.
-// (At most 8 s, so a slow first filter-list download never holds up the window.)
-ipcMain.handle('config:load', async () => {
-  await Promise.race([extensionsReady, new Promise((r) => setTimeout(r, 8000))]);
-  return config;
-});
-ipcMain.handle('extensions:ready', () => extensionsReady);
+// Each service waits for its own extensions before its first page load (see wake() in the UI).
+ipcMain.handle('config:load', () => config);
+ipcMain.handle('extensions:ready', (_e, id) => (id ? svcReady.get(id) : Promise.all(svcReady.values())) || null);
 
 ipcMain.on('config:save', (_e, next) => {
   if (!next || !Array.isArray(next.services)) return;

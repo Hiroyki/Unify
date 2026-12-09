@@ -72,6 +72,12 @@ const faviconOf = (p) => {
   return [p.icon, `${origin}/favicon.ico`, `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`].filter(Boolean);
 };
 const persist = () => window.unify.saveConfig(config);
+const originOf = (u) => { try { return new URL(u).origin; } catch { return ''; } };
+
+// Chat apps only deliver notifications while they are awake, so they start as "Always Active".
+// Services you switched yourself (keepAwake true/false) are left alone.
+const MESSENGER_HOST = /(^|\.)(web\.whatsapp\.com|web\.telegram\.org|discord\.com|app\.slack\.com|messenger\.com|messages\.google\.com|chat\.google\.com|teams\.microsoft\.com|teams\.live\.com)$/i;
+const isMessenger = (url) => { try { return MESSENGER_HOST.test(new URL(url).hostname); } catch { return false; } };
 
 function normalizeUrl(raw) {
   let u = raw.trim();
@@ -344,6 +350,7 @@ function createView(svc) {
   const st = {
     wv: null, wrap, loader, err, errDesc,
     unread: 0, dot: false, ready: false, firstLoad: true, error: false,
+    titleUnread: 0, titleDot: false, appBadge: undefined,
     lastActive: Date.now(),
   };
   views.set(svc.id, st);
@@ -352,8 +359,13 @@ function createView(svc) {
     st.error = false;
     err.classList.add('hidden');
     updateItem(svc.id);
-    if (st.wv) st.wv.reload();
-    else wake(svc.id);
+    if (st.wv) {
+      st.firstLoad = true;
+      loader.classList.remove('hidden');
+      st.wv.reload();
+    } else {
+      wake(svc.id);
+    }
   });
   return st;
 }
@@ -370,13 +382,16 @@ function wake(id) {
   // extensions (WAIncognito) to its session. Otherwise a newly added service opens without
   // them, and single-page apps like YouTube Music or WhatsApp never navigate again to pick
   // them up. At most 10 s (first filter-list download), then it loads anyway.
-  Promise.race([window.unify.extensionsReady(), new Promise((r) => setTimeout(r, 10000))])
+  Promise.race([window.unify.extensionsReady(id), new Promise((r) => setTimeout(r, 10000))])
     .catch(() => {})
     .then(() => {
       if (st.wv === wv && !wv.getAttribute('src')) wv.setAttribute('src', (getSvc(id) || svc).url);
     });
 
-  Object.assign(st, { wv, ready: false, firstLoad: true, error: false, lastActive: Date.now() });
+  Object.assign(st, {
+    wv, ready: false, firstLoad: true, error: false, lastActive: Date.now(),
+    titleUnread: 0, titleDot: false, appBadge: undefined,
+  });
   st.loader.classList.remove('hidden');
   st.err.classList.add('hidden');
 
@@ -401,16 +416,25 @@ function wake(id) {
     updateItem(id);
   });
   wv.addEventListener('page-title-updated', (e) => parseTitle(id, e.title));
-  // A notification from this service was clicked: bring Unify forward and open the service.
   wv.addEventListener('ipc-message', (e) => {
-    if (e.channel !== 'notification-click') return;
-    window.unify.showWindow();
-    setActive(id);
+    // A notification from this service was clicked: bring Unify forward and open the service.
+    if (e.channel === 'notification-click') {
+      window.unify.showWindow();
+      setActive(id);
+    } else if (e.channel === 'app-badge') {
+      // Unread count from the Badging API (Telegram Web reports it this way).
+      const v = e.args[0];
+      st.appBadge = v === null ? null : Number(v) || 0;
+      refreshUnread(id);
+    }
   });
   wv.addEventListener('page-favicon-updated', (e) => {
     const s = getSvc(id);
     const icon = e.favicons && e.favicons[0];
     if (!s || !icon || s.icon === icon || icon.length > 20000) return;
+    // Many apps swap their favicon to show unread state (Slack, Discord, Telegram).
+    // Keep the first icon of a site instead of saving and redrawing on every swap.
+    if (s.icon && originOf(s.icon) === originOf(icon)) return;
     s.icon = icon;
     persist();
     updateItem(id);
@@ -426,7 +450,10 @@ function hibernate(id) {
   const st = views.get(id);
   if (!st || !st.wv || id === config.activeId) return;
   st.wv.remove();
-  Object.assign(st, { wv: null, ready: false, unread: 0, dot: false, error: false });
+  Object.assign(st, {
+    wv: null, ready: false, unread: 0, dot: false, error: false,
+    titleUnread: 0, titleDot: false, appBadge: undefined,
+  });
   st.err.classList.add('hidden');
   updateItem(id);
   updateUnreadTotal();
@@ -451,13 +478,24 @@ function hibernateTick() {
   }
 }
 
-// Most web chats put the unread count in the tab title, e.g. "(3) WhatsApp".
+// Most web chats put the unread count in the tab title, e.g. "(3) WhatsApp" or "(1,024) Discord".
 function parseTitle(id, title) {
   const st = views.get(id);
   if (!st) return;
-  const m = title.match(/\((\d+)\)/) || title.match(/^\[(\d+)\]/);
-  const unread = m ? parseInt(m[1], 10) : 0;
-  const dot = !unread && /^\s*[•●*]/.test(title);
+  const m = title.match(/\((\d[\d,.\u00a0\u202f]*)\+?\)/) || title.match(/^\[(\d[\d,.]*)\]/);
+  st.titleUnread = m ? parseInt(m[1].replace(/\D/g, ''), 10) || 0 : 0;
+  st.titleDot = !st.titleUnread && /^\s*[•●*]/.test(title);
+  refreshUnread(id);
+}
+
+// A count from the Badging API wins over the title: Telegram Web, for one, puts the open
+// chat's name in the title ("Team (2)" is not 2 unread) and reports its real count as a badge.
+function refreshUnread(id) {
+  const st = views.get(id);
+  if (!st) return;
+  const fromBadge = st.appBadge !== undefined;
+  const unread = fromBadge ? st.appBadge || 0 : st.titleUnread;
+  const dot = fromBadge ? st.appBadge === null : st.titleDot;
   if (unread === st.unread && dot === st.dot) return;
   st.unread = unread;
   st.dot = dot;
@@ -497,7 +535,7 @@ function setActive(id) {
 }
 
 function addService({ name, url, color }) {
-  const svc = { id: uid(), name, url, color, muted: false, icon: null, zoom: 0 };
+  const svc = { id: uid(), name, url, color, muted: false, icon: null, zoom: 0, keepAwake: isMessenger(url) };
   config.services.push(svc);
   createView(svc);
   renderSidebar();
@@ -611,7 +649,7 @@ async function openServiceMenu(id) {
     case 'incognito':
       svc.waIncognito = svc.waIncognito === false; // undefined = on by default
       persist();
-      await window.unify.extensionsReady();
+      await window.unify.extensionsReady(id);
       if (st.wv) st.wv.reload();
       break;
     case 'adblock': {
@@ -619,7 +657,7 @@ async function openServiceMenu(id) {
       const on = svc.adblock === undefined ? /(^|\.)youtube\.com$/i.test(new URL(svc.url).hostname) : svc.adblock;
       svc.adblock = !on;
       persist();
-      await window.unify.extensionsReady();
+      await window.unify.extensionsReady(id);
       if (st.wv) st.wv.reload();
       break;
     }
@@ -745,7 +783,10 @@ $('#svc-form').addEventListener('submit', (e) => {
     const st = views.get(editingId);
     const urlChanged = svc.url !== url;
     Object.assign(svc, { name, url, color });
-    if (urlChanged && st && st.wv) st.wv.src = url;
+    if (urlChanged) {
+      svc.icon = null; // the old site's icon no longer fits
+      if (st && st.wv) st.wv.src = url;
+    }
     persist();
     renderSidebar();
   } else {
@@ -1054,6 +1095,14 @@ window.unify.onCmd((cmd, arg) => {
 
   const loaded = await window.unify.loadConfig();
   config = { services: [], activeId: null, dnd: false, hibernateMinutes: 10, theme: 'dark', ...loaded };
+  let migrated = false;
+  config.services.forEach((s) => {
+    if (s.keepAwake === undefined && isMessenger(s.url)) {
+      s.keepAwake = true;
+      migrated = true;
+    }
+  });
+  if (migrated) persist();
   applyTheme(config.theme);
   renderPresets();
   // On start only the active service and "always active" ones are loaded. The rest sleep.

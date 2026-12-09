@@ -1,7 +1,7 @@
 {
   "name": "unify",
   "productName": "Unify",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Every chat app. One calm window. WhatsApp, Telegram, Discord, Slack, Gmail, ChatGPT, Spotify and more in one desktop app.",
   "author": "Hiroyki",
   "license": "MIT",
@@ -40,7 +40,7 @@
     "dist:linux": "electron-builder --linux"
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "^45.6.2",
     "electron-builder": "^26.18.0"
   },
   "build": {

@@ -8,6 +8,24 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - Notarized macOS build.
 - Linux builds (AppImage and .deb).
 
+## [0.1.4] - 2026-12-09
+
+### Fixed
+- **Telegram unread badges.** Telegram Web reports its unread count through the Badging API, not the page title, so Unify never showed a count for it. Unify now picks that count up for the sidebar, the taskbar overlay and the Dock.
+- **Wrong Telegram counts.** Telegram puts the open chat's name in the title, so a chat named "Team (2)" showed as 2 unread. A service's own badge count now wins over the title.
+- **macOS Dock badge overwritten.** A service calling `navigator.setAppBadge` (Telegram does) replaced Unify's total on the Dock and cleared it when that one service was read. Services can no longer set the app badge directly.
+- **Chat notifications stopping after 10 minutes.** Chat apps (WhatsApp, Telegram, Discord, Slack, Messenger, Google Messages, Google Chat, Teams) went to sleep when unused and stopped delivering notifications. They now start as Always Active; switch it off per service from the right-click menu. Services you already switched yourself keep your choice.
+- **Slow first load of every service.** All services waited for the ad blocker's filter-list download (up to 10 s, or forever on a stalled connection). Each service now waits only for its own extensions, and the download times out after 30 s.
+- Unread counts with separators in the title, like "(1,234)", are read correctly.
+- Sidebar icons no longer flicker and rewrite the config file each time an app swaps its favicon to show unread state; editing a service's URL now refreshes its icon.
+- "Try again" on a page that failed to load shows the loading screen again.
+- Right-click "Open Link in Browser" only opens web and mail links (no `file:` or other app protocols).
+- Right-click menus in call and sign-in popups open over that popup instead of the main window.
+- Zoom in also works with Ctrl/⌘ and the "+" key and the numpad.
+
+### Changed
+- Electron 45.6.2 (security and stability fixes).
+
 ## [0.1.3] - 2026-12-01
 
 ### Fixed
@@ -51,5 +69,6 @@ First public release, for Windows 10 and 11 (x64).
 - Light and dark themes, system tray, and launch at login.
 - Windows installer with a choice of install folder.
 
-[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.3
