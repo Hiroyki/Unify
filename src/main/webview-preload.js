@@ -17,9 +17,14 @@ contextBridge.exposeInMainWorld('__unifyBridge', {
 function pageHooks() {
   // Embedded services cannot safely use passkeys until Unify has trusted code signing.
   // Reject only WebAuthn requests so sites fall back to password or another sign-in method.
-  try { delete window.PublicKeyCredential; } catch (e) {}
-  try { Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }); } catch (e) {}
-  const creds = navigator.credentials;
+  // Not on YouTube: it never asks for passkeys itself (sign-in is on accounts.google.com), and
+  // a Chrome without PublicKeyCredential looks like a bot to its player checks.
+  const keepWebAuthn = /(^|\.)youtube\.com$/i.test(location.hostname);
+  if (!keepWebAuthn) {
+    try { delete window.PublicKeyCredential; } catch (e) {}
+    try { Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }); } catch (e) {}
+  }
+  const creds = !keepWebAuthn && navigator.credentials;
   if (creds) {
     for (const name of ['get', 'create']) {
       const original = creds[name] && creds[name].bind(creds);

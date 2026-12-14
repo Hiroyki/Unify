@@ -1,7 +1,7 @@
 'use strict';
 const {
   app, BrowserWindow, ipcMain, Menu, Tray, shell, session, nativeImage, clipboard, screen, dialog,
-  webContents, systemPreferences, desktopCapturer,
+  webContents, systemPreferences, desktopCapturer, protocol,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -22,6 +22,14 @@ if (process.env.UNIFY_PROFILE) {
     }
   }
 }
+
+// Stand-in files for blocked ad scripts (see adRedirect below). Registered before the app is
+// ready; secure + CORS so pages can load them from scripts and fetch/XHR.
+const AD_RES_SCHEME = 'unify-res';
+protocol.registerSchemesAsPrivileged([{
+  scheme: AD_RES_SCHEME,
+  privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, bypassCSP: true },
+}]);
 
 // RAM saving: don't keep a spare renderer process around, and don't keep
 // previous pages in memory after navigating (back-forward cache).
@@ -354,12 +362,44 @@ function getBlocker() {
   return blockerPromise;
 }
 
+// Some filters swap an ad script for a harmless stand-in instead of blocking it, e.g.
+// YouTube's ad_status.js becomes `window.google_ad_status=1`. YouTube checks that value to
+// spot ad blockers and then refuses to play ("Something went wrong"). Ghostery redirects to a
+// data: URL, which Chromium refuses as an unsafe redirect, so the stand-in never loaded and
+// YouTube saw a blocked script. Serve the stand-ins from Unify's own scheme instead.
+function adRedirect(res) {
+  const url = res && res.redirectURL;
+  if (!url || !url.startsWith('data:')) return res;
+  return { redirectURL: `${AD_RES_SCHEME}://r/${Buffer.from(url).toString('base64url')}` };
+}
+
+const adResSessions = new WeakSet();
+function serveAdResources(ses) {
+  if (adResSessions.has(ses)) return;
+  adResSessions.add(ses);
+  ses.protocol.handle(AD_RES_SCHEME, (req) => {
+    const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(Buffer.from(new URL(req.url).pathname.slice(1), 'base64url').toString());
+    if (!m) return new Response('', { status: 404 });
+    const body = m[2] ? Buffer.from(m[3], 'base64') : Buffer.from(decodeURIComponent(m[3]));
+    const origin = req.headers.get('origin');
+    return new Response(body, {
+      headers: {
+        'content-type': m[1] || 'text/plain',
+        'access-control-allow-origin': origin && origin !== 'null' ? origin : '*',
+        'access-control-allow-credentials': 'true',
+        'cache-control': 'no-store',
+      },
+    });
+  });
+}
+
 async function syncAdblock(svc) {
   const ses = session.fromPartition(`persist:svc-${svc.id}`);
   const on = adPreloads.has(svc.id);
   if (wantsAdblock(svc) && !on) {
     const b = await getBlocker();
-    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (d, cb) => b.onBeforeRequest(d, cb));
+    serveAdResources(ses);
+    ses.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (d, cb) => b.onBeforeRequest(d, (res) => cb(adRedirect(res))));
     ses.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (d, cb) => b.onHeadersReceived(d, cb));
     adPreloads.set(svc.id, [
       ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'adblock-preload.js') }),

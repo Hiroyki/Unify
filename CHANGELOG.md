@@ -8,6 +8,12 @@ All notable changes to Unify are listed here. The format follows [Keep a Changel
 - Notarized macOS build.
 - Linux builds (AppImage and .deb).
 
+## [0.1.6] - 2026-12-14
+
+### Fixed
+- **YouTube Music and YouTube refusing to play ("Something went wrong").** Some ad-block filters swap a Google ad script for a harmless stand-in, and YouTube checks that stand-in to spot ad blockers. Unify's stand-ins were rejected by the browser engine, so YouTube saw a blocked script and could refuse to play every song. The stand-ins now load properly. This also fixes the same kind of breakage on any other service with the ad blocker on.
+- **YouTube looked like an unusual browser.** Passkeys are switched off inside services to stop Windows security-key pop-ups; on YouTube this made Unify look unlike a normal Chrome to its player checks. They are now left alone on YouTube (Google sign-in pages still have them off).
+
 ## [0.1.5] - 2026-12-09
 
 ### Fixed
@@ -79,7 +85,8 @@ First public release, for Windows 10 and 11 (x64).
 - Light and dark themes, system tray, and launch at login.
 - Windows installer with a choice of install folder.
 
-[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/Hiroyki/Unify/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/Hiroyki/Unify/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/Hiroyki/Unify/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.4
 [0.1.3]: https://github.com/Hiroyki/Unify/releases/tag/v0.1.3
