@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx electron-builder --win nsis --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unify-windows
           path: dist/*.exe
@@ -39,7 +39,7 @@ jobs:
       - run: npm run check
       # Ad-hoc signed (mac.identity "-"), not notarized: see the README for first launch.
       - run: npx electron-builder --mac --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unify-macos
           path: |
